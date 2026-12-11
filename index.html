@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lingua - English Learning</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" aria-label="Lingua home">
+      <span class="brand-mark">L</span>
+      <span>Lingua</span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="home">
+        <span class="nav-icon">⌂</span><span>Trang chủ</span>
+      </button>
+      <button class="nav-item" data-view="learn">
+        <span class="nav-icon">◫</span><span>Bài học</span>
+      </button>
+      <button class="nav-item" data-view="practice">
+        <span class="nav-icon">◎</span><span>Luyện tập</span>
+      </button>
+      <button class="nav-item" data-view="progress">
+        <span class="nav-icon">▥</span><span>Tiến độ</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item"><span class="nav-icon">⚙</span><span>Cài đặt</span></button>
+      <div class="profile-mini">
+        <div class="avatar">MN</div>
+        <div><strong>Minh Nguyệt</strong><small>Học viên</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Mở menu">☰</button>
+      <div class="streak"><span>🔥</span><strong>12</strong><small>ngày streak</small></div>
+      <button class="notification" aria-label="Thông báo">♢<span></span></button>
+    </header>
+
+    <div class="content">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">Hôm nay, 11 tháng 12</p>
+          <h1>Xin chào, Minh Nguyệt 👋</h1>
+          <p>Tiếp tục hành trình chinh phục tiếng Anh của bạn nhé.</p>
+        </div>
+        <div class="level-card">
+          <div class="level-ring"><span>B2</span></div>
+          <div><small>Trình độ hiện tại</small><strong>Upper Intermediate</strong></div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card continue-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Tiếp tục học</p>
+              <h2>English for Daily Life</h2>
+            </div>
+            <span class="lesson-count">Bài 8/12</span>
+          </div>
+
+          <div class="lesson-preview">
+            <div class="lesson-visual">
+              <div class="visual-orbit"></div>
+              <div class="speech-bubble">
+                <span>“</span>
+                <strong>I usually have coffee<br>before work.</strong>
+              </div>
+              <div class="speaker">◉</div>
+            </div>
+            <div class="lesson-info">
+              <span class="tag">Speaking</span>
+              <h3>Talking about routines</h3>
+              <p>Từ vựng & cách diễn đạt thói quen hàng ngày.</p>
+              <div class="progress-row">
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+                <strong>68%</strong>
+              </div>
+              <button class="primary-button" id="continueButton">Tiếp tục học <span>→</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card weekly-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Hoạt động</p>
+              <h2>Tuần này</h2>
+            </div>
+            <button class="more-button" aria-label="Tùy chọn">•••</button>
+          </div>
+          <div class="chart" id="weeklyChart">
+            <div class="chart-line"></div>
+            <div class="chart-bars">
+              <div class="bar-item"><div class="bar" style="height:46%"></div><span>T2</span></div>
+              <div class="bar-item"><div class="bar" style="height:72%"></div><span>T3</span></div>
+              <div class="bar-item"><div class="bar" style="height:58%"></div><span>T4</span></div>
+              <div class="bar-item active"><div class="bar" style="height:88%"></div><span>T5</span></div>
+              <div class="bar-item"><div class="bar" style="height:38%"></div><span>T6</span></div>
+              <div class="bar-item"><div class="bar" style="height:64%"></div><span>T7</span></div>
+              <div class="bar-item"><div class="bar" style="height:28%"></div><span>CN</span></div>
+            </div>
+          </div>
+          <div class="week-summary">
+            <div><strong>4h 35m</strong><span>Thời gian học</span></div>
+            <div><strong>+320</strong><span>XP đã nhận</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div><p class="eyebrow">Dành cho bạn</p><h2>Bài học đề xuất</h2></div>
+          <button class="text-button">Xem tất cả →</button>
+        </div>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <div class="lesson-cover vocabulary"><span class="cover-icon">Aa</span></div>
+            <div class="lesson-card-body">
+              <span class="tag">Vocabulary</span>
+              <h3>Workplace essentials</h3>
+              <p>25 từ vựng · 15 phút</p>
+            </div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-cover grammar"><span class="cover-icon">Aa</span></div>
+            <div class="lesson-card-body">
+              <span class="tag purple">Grammar</span>
+              <h3>Present perfect tense</h3>
+              <p>12 bài tập · 20 phút</p>
+            </div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-cover listening"><span class="cover-icon">♫</span></div>
+            <div class="lesson-card-body">
+              <span class="tag coral">Listening</span>
+              <h3>A coffee in London</h3>
+              <p>Podcast · 18 phút</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Đang mở bài học...</div>
+  <script src="script.js"></script>
+</body>
+</html>
