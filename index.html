@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#d9f0fd">
   <link rel="icon" href="data:,">
   <title>English RPG — Quần Đảo Pha Lê</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -230,10 +231,10 @@
       <div class="captcha-box subpill">
         <div class="captcha-head">
           <strong>🛡️ Xác minh không phải Bot độc hại</strong>
-          <button id="refreshCaptcha" class="text-btn" type="button">Đổi mã</button>
+          <button id="refreshCaptcha" class="text-btn" type="button">Làm mới</button>
         </div>
-        <p id="captchaInstruction" class="muted" style="margin-top:7px">Chạm vào viên Pha Lê phát sáng:</p>
-        <div id="captchaCrystals" class="captcha-crystals" aria-label="Xác minh Pha Lê"></div>
+        <p id="captchaInstruction" class="muted" style="margin-top:7px">Hoàn thành kiểm tra Cloudflare Turnstile:</p>
+        <div id="turnstileWidget" aria-label="Xác minh Cloudflare Turnstile"></div>
         <div id="captchaStatus" class="captcha-status">● Chưa xác minh bảo mật</div>
       </div>
 
@@ -241,11 +242,6 @@
         <button id="googleSignInButton" class="google-btn spring" type="button" disabled>
           <span class="google-letter">G</span><span>Tạo tài khoản bằng Google</span>
         </button>
-        <div id="googleSetup" class="google-setup" hidden>
-          <label class="sr-only" for="googleClientId">Google OAuth Client ID</label>
-          <input id="googleClientId" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Google OAuth Client ID">
-          <button id="saveGoogleClientId" class="btn small" type="button">Lưu</button>
-        </div>
         <button id="guestSignInButton" class="btn spring" type="button" disabled>Chơi ngay với tư cách Khách</button>
       </div>
     </section>
@@ -318,68 +314,74 @@
     const app = document.querySelector("#app");
     const nav = document.querySelector("#bottomNav");
     let captchaVerified = false;
-    let captchaTarget = 0;
-    const captchaCrystals = ["💎","🔷","◈","✦","🔮","❇️","❖","💠"];
+    let captchaToken = "";
+    let turnstileWidgetId = null;
+    let supabaseClient = null;
+    const SUPABASE_URL = "https://umzyvmehdncwmxokearu.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_X12cl_WQ0icsm9q_oR2-6A_FDkMpAOW";
+    const TURNSTILE_SITE_KEY = "0x4AAAAAAGtYBxBGna52Vq1F";
     function randomCaptcha() {
       captchaVerified=false;
-      const shuffled=[...captchaCrystals].sort(()=>Math.random()-.5).slice(0,4);
-      captchaTarget=Math.floor(Math.random()*4);
+      captchaToken="";
       document.querySelector("#captchaStatus").className="captcha-status";
       document.querySelector("#captchaStatus").textContent="● Chưa xác minh bảo mật";
-      document.querySelector("#captchaCrystals").innerHTML=shuffled.map((crystal,index)=>`<button class="crystal spring ${index===captchaTarget?"target":""}" type="button" aria-label="${index===captchaTarget?"Pha Lê phát sáng":"Pha Lê thường"}" onclick="chooseCaptcha(${index},this)">${crystal}</button>`).join("");
-      document.querySelector("#captchaInstruction").innerHTML=`Chạm vào <strong style="color:var(--sky)">Pha Lê phát sáng</strong> bên dưới:`;
       document.querySelector("#googleSignInButton").disabled=true;
       document.querySelector("#guestSignInButton").disabled=true;
+      if (window.turnstile && turnstileWidgetId!==null) {
+        window.turnstile.reset(turnstileWidgetId);
+      } else renderTurnstile();
     }
-    function chooseCaptcha(index,button) {
-      if (index===captchaTarget) {
-        captchaVerified=true;
-        document.querySelector("#captchaStatus").className="captcha-status ok";
-        document.querySelector("#captchaStatus").textContent="● Xác minh bảo mật thành công";
-        document.querySelector("#captchaCrystals").querySelectorAll("button").forEach(item=>item.disabled=true);
-        document.querySelector("#googleSignInButton").disabled=false;
-        document.querySelector("#guestSignInButton").disabled=false;
-      } else {
-        button.classList.remove("wrong");
-        void button.offsetWidth;
-        button.classList.add("wrong");
-        document.querySelector("#captchaStatus").textContent="● Pha Lê chưa đúng — thử lại";
-        setTimeout(randomCaptcha,550);
-      }
-    }
-    function decodeJwtPayload(token) {
-      const base64=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-      const json=decodeURIComponent(atob(base64).split("").map(char=>`%${("00"+char.charCodeAt(0).toString(16)).slice(-2)}`).join(""));
-      return JSON.parse(json);
-    }
-    function handleGoogleCredential(response) {
-      try {
-        const payload=decodeJwtPayload(response.credential);
-        if (!payload.email_verified) throw new Error("Tài khoản Google chưa xác minh email.");
-        state.auth={provider:"google",email:payload.email,name:payload.name||payload.email.split("@")[0],picture:payload.picture||"",sub:payload.sub};
-        state.name=state.auth.name; state.googleClientId=getGoogleClientId(); save(); syncHud();
-        closeAuthGate(); notify("Đã tạo và đăng nhập tài khoản Google.");
-      } catch(error) { notify(error.message||"Không thể xác thực tài khoản Google."); }
-    }
-    function getGoogleClientId() { return (state.googleClientId||document.querySelector("#googleClientId")?.value||"").trim(); }
-    function initGoogleSignIn() {
-      const clientId=getGoogleClientId();
-      if (!clientId || !window.google?.accounts?.id) return false;
-      window.google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
-      return true;
-    }
-    function handleGoogleSignIn() {
-      if (!captchaVerified) return notify("Hãy hoàn thành xác minh Pha Lê trước.");
-      if (!getGoogleClientId()) {
-        document.querySelector("#googleSetup").hidden=false;
-        document.querySelector("#googleClientId").focus();
-        notify("Nhập Google OAuth Client ID để kích hoạt đăng nhập.");
-        return;
-      }
-      if (!initGoogleSignIn()) return notify("Google Identity Services chưa tải xong — thử lại.");
-      window.google.accounts.id.prompt(notification=>{
-        if (notification.isNotDisplayed()) notify("Hãy chạy trang trên tên miền đã đăng ký OAuth.");
+    function renderTurnstile() {
+      if (!window.turnstile) return setTimeout(renderTurnstile,300);
+      const host=document.querySelector("#turnstileWidget");
+      host.innerHTML="";
+      turnstileWidgetId=window.turnstile.render(host,{
+        sitekey:TURNSTILE_SITE_KEY,
+        theme:state.dark?"dark":"light",
+        callback(token) {
+          captchaToken=token;
+          captchaVerified=true;
+          document.querySelector("#captchaStatus").className="captcha-status ok";
+          document.querySelector("#captchaStatus").textContent="● Cloudflare đã xác minh thiết bị";
+          document.querySelector("#googleSignInButton").disabled=false;
+          document.querySelector("#guestSignInButton").disabled=false;
+        },
+        "expired-callback"() { randomCaptcha(); },
+        "error-callback"() {
+          captchaVerified=false;captchaToken="";
+          document.querySelector("#captchaStatus").className="captcha-status";
+          document.querySelector("#captchaStatus").textContent="● Turnstile chưa thể tải — làm mới kiểm tra";
+        }
       });
+    }
+    function initSupabase() {
+      if (supabaseClient) return supabaseClient;
+      if (!window.supabase?.createClient) return null;
+      supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      });
+      supabaseClient.auth.getSession().then(({data})=>applySupabaseUser(data.session?.user));
+      supabaseClient.auth.onAuthStateChange((_event,session)=>applySupabaseUser(session?.user));
+      return supabaseClient;
+    }
+    function applySupabaseUser(user) {
+      if (!user) return;
+      const metadata=user.user_metadata||{};
+      state.auth={provider:"google",email:user.email||"",name:metadata.full_name||metadata.name||user.email?.split("@")[0]||"Học viên",picture:metadata.avatar_url||metadata.picture||"",sub:user.id};
+      state.name=state.auth.name;
+      save();syncHud();closeAuthGate();notify("Đã đăng nhập bằng Google.");
+      if(currentView==="profile")renderProfile();
+    }
+    async function handleGoogleSignIn() {
+      if (!captchaVerified || !captchaToken) return notify("Hãy hoàn thành Turnstile trước.");
+      const client=initSupabase();
+      if (!client) return notify("Supabase Auth chưa tải xong — thử lại.");
+      const redirectTo=location.origin+location.pathname;
+      const {error}=await client.auth.signInWithOAuth({
+        provider:"google",
+        options:{redirectTo,captchaToken,queryParams:{prompt:"select_account"}}
+      });
+      if (error) notify(error.message||"Không thể mở đăng nhập Google.");
     }
     function guestSignIn() {
       if (!captchaVerified) return;
@@ -478,21 +480,11 @@
       const account=state.auth?.provider==="google"
         ? `<div class="review-word"><div><div class="word-en">${escapeHTML(state.auth.name)}</div><div class="word-vi">${escapeHTML(state.auth.email)}</div></div><span class="tag">GOOGLE</span></div><button class="btn soft" onclick="logoutAccount()" style="width:100%;margin-top:8px">Đăng xuất Google</button>`
         : `<p class="muted">Hiện tại: ${state.auth?.provider==="guest"?"tài khoản Khách":"chưa đăng nhập"}</p><button class="btn soft" onclick="openAuthGate()" style="width:100%;margin-top:8px">Đăng nhập / Tạo tài khoản</button>`;
-      app.innerHTML=`<section class="card glass"><p class="eyebrow">Nhà thám hiểm</p><h2>Hồ sơ của bạn</h2><label class="sr-only" for="playerName">Tên người chơi</label><input class="field" id="playerName" maxlength="24" value="${escapeHTML(state.name)}" placeholder="Tên người chơi"><button class="btn spring" style="width:100%" onclick="saveName()">Lưu tên</button><div style="margin-top:14px">${account}</div><div class="xp-line" style="margin-top:16px"><span>Cấp ${level()} · ${state.xp} XP tổng</span><span>${progress.floor+progress.needed} XP đến cấp tiếp</span></div><div class="progress"><i style="width:${progress.percent}%"></i></div><div class="stats-grid" style="margin-top:13px"><div class="stat"><strong>${state.streak}</strong><span>Ngày liên tiếp</span></div><div class="stat"><strong>${state.coins}</strong><span>Pha lê</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div></div></section><section class="card glass"><div class="card-title">⚙️ Tuỳ chỉnh</div><button class="btn soft" onclick="toggleTheme()" style="width:100%">Đổi giao diện ${state.dark?"sáng ☀️":"tối 🌙"}</button><label class="muted" for="profileGoogleClientId" style="display:block;margin-top:12px">Google OAuth Client ID</label><input id="profileGoogleClientId" class="field" style="margin-top:6px" value="${escapeHTML(state.googleClientId||"")}" placeholder="Ví dụ: ...apps.googleusercontent.com"><button class="btn soft" onclick="saveGoogleClientId()" style="width:100%">Lưu Google Client ID</button><p class="muted" style="margin-top:10px">Client ID là cấu hình công khai của Google OAuth. Dải tên miền trang cần được thêm vào Google Cloud Console trước khi đăng nhập.</p><button class="btn soft" onclick="resetProgress()" style="width:100%;margin-top:12px">Đặt lại tiến độ</button></section>`;
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Nhà thám hiểm</p><h2>Hồ sơ của bạn</h2><label class="sr-only" for="playerName">Tên người chơi</label><input class="field" id="playerName" maxlength="24" value="${escapeHTML(state.name)}" placeholder="Tên người chơi"><button class="btn spring" style="width:100%" onclick="saveName()">Lưu tên</button><div style="margin-top:14px">${account}</div><div class="xp-line" style="margin-top:16px"><span>Cấp ${level()} · ${state.xp} XP tổng</span><span>${progress.floor+progress.needed} XP đến cấp tiếp</span></div><div class="progress"><i style="width:${progress.percent}%"></i></div><div class="stats-grid" style="margin-top:13px"><div class="stat"><strong>${state.streak}</strong><span>Ngày liên tiếp</span></div><div class="stat"><strong>${state.coins}</strong><span>Pha lê</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div></div></section><section class="card glass"><div class="card-title">⚙️ Tuỳ chỉnh</div><button class="btn soft" onclick="toggleTheme()" style="width:100%">Đổi giao diện ${state.dark?"sáng ☀️":"tối 🌙"}</button><p class="muted" style="margin-top:10px">Bảo mật được xử lý qua Cloudflare Turnstile và Supabase Auth. Provider Google cần được bật trong Supabase Dashboard; còn tùy chọn Khách để chơi không tài khoản.</p><button class="btn soft" onclick="resetProgress()" style="width:100%;margin-top:12px">Đặt lại tiến độ</button></section>`;
     }
     function saveName() { const value=document.querySelector("#playerName").value.trim(); state.name=value.slice(0,24)||"Học viên"; save(); syncHud(); renderProfile(); notify("Đã lưu tên của bạn"); }
-    function saveGoogleClientId() {
-      const input=document.querySelector("#profileGoogleClientId");
-      state.googleClientId=(input?.value||document.querySelector("#googleClientId")?.value||"").trim();
-      save();
-      if (state.googleClientId) {
-        document.querySelector("#googleSetup").hidden=true;
-        initGoogleSignIn();
-        notify("Đã lưu Google OAuth Client ID.");
-      } else notify("Nhập Google OAuth Client ID để tiếp tục.");
-    }
-    function logoutAccount() {
-      if (window.google?.accounts?.id) window.google.accounts.id.disableAutoSelect();
+    async function logoutAccount() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
       state.auth=null;
       state.name="Học viên";
       save(); syncHud(); openAuthGate(); renderProfile();
@@ -646,17 +638,9 @@
     document.querySelector("#refreshCaptcha").addEventListener("click",randomCaptcha);
     document.querySelector("#googleSignInButton").addEventListener("click",handleGoogleSignIn);
     document.querySelector("#guestSignInButton").addEventListener("click",guestSignIn);
-    document.querySelector("#saveGoogleClientId").addEventListener("click",()=>{
-      state.googleClientId=document.querySelector("#googleClientId").value.trim();
-      save();
-      if (state.googleClientId) {
-        document.querySelector("#googleSetup").hidden=true;
-        if (initGoogleSignIn()) notify("Đã cấu hình Google — nhấn đăng nhập lại.");
-        else notify("Google Identity Services chưa tải xong.");
-      } else notify("Nhập Google OAuth Client ID.");
-    });
     if(state.dark)document.documentElement.classList.add("dark");
     syncHud();
+    initSupabase();
     if (state.auth) {
       closeAuthGate();
       navigate("home");
