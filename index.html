@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#d9f0fd">
   <link rel="icon" href="data:,">
   <title>English RPG — Quần Đảo Pha Lê</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -174,6 +175,27 @@
     .tab span:first-child { font-size: 18px; line-height: 1; }
     .tab.active { color: var(--sky); background: var(--subpill); }
     .notice { position: fixed; top: 74px; left: 50%; z-index: 20; max-width: calc(100% - 30px); padding: 10px 15px; transform: translateX(-50%); border-radius: 999px; color: var(--text); background: var(--glass-high); box-shadow: var(--shadow); font-size: 11px; font-weight: 900; animation: reveal .2s ease both; }
+    .auth-gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: rgba(8,21,38,.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .auth-gate[hidden] { display: none; }
+    .auth-card { width: min(100%,410px); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 20px; border-radius: 28px; }
+    .auth-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 9px; border-radius: 20px; background: linear-gradient(145deg,rgba(70,185,226,.45),rgba(87,204,173,.38)); font-size: 28px; }
+    .auth-title { margin: 5px 0; text-align: center; font: 700 28px Georgia,serif; }
+    .captcha-box { margin: 16px 0 12px; padding: 12px; border-radius: 18px; }
+    .captcha-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .captcha-head strong { font-size: 11px; }
+    .captcha-crystals { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin-top: 10px; }
+    .crystal { display: grid; min-height: 68px; place-items: center; border: 1px solid var(--glass-line); border-radius: 14px; background: var(--subpill); font-size: 27px; box-shadow: 0 5px 12px rgba(18,56,86,.06); }
+    .crystal.target { border-color: #4bbce5; background: rgba(75,188,229,.19); box-shadow: 0 0 18px rgba(75,188,229,.38), 0 5px 12px rgba(18,56,86,.06); }
+    .crystal.wrong { animation: captchaShake .35s ease; border-color: var(--pink); }
+    @keyframes captchaShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .captcha-status { min-height: 18px; margin-top: 9px; color: #a67510; font-size: 10px; font-weight: 900; }
+    .captcha-status.ok { color: var(--good); }
+    .auth-actions { display: grid; gap: 8px; }
+    .google-btn { width: 100%; min-height: 43px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass-high); color: var(--text); box-shadow: 0 6px 16px rgba(18,56,86,.08); font-size: 12px; font-weight: 900; }
+    .google-letter { display: inline-grid; width: 20px; height: 20px; place-items: center; margin-right: 8px; border-radius: 50%; background: linear-gradient(135deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%); color: white; font: 900 11px Arial,sans-serif; }
+    .google-setup { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-top: 8px; }
+    .google-setup[hidden] { display: none; }
+    .google-setup .field { margin: 0; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     @media(min-width:650px) {
       body { padding-top: 20px; }
@@ -198,6 +220,36 @@
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
+  <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <section class="auth-card glass-high">
+      <div class="auth-mark" aria-hidden="true">☁️</div>
+      <p class="eyebrow" style="text-align:center">Quần Đảo Pha Lê · Bản demo</p>
+      <h1 id="authTitle" class="auth-title">Chào mừng người học</h1>
+      <p class="muted" style="text-align:center">Xác minh thiết bị, rồi đăng nhập bằng Google hoặc chơi tiếp với tư cách Khách.</p>
+
+      <div class="captcha-box subpill">
+        <div class="captcha-head">
+          <strong>🛡️ Xác minh không phải Bot độc hại</strong>
+          <button id="refreshCaptcha" class="text-btn" type="button">Đổi mã</button>
+        </div>
+        <p id="captchaInstruction" class="muted" style="margin-top:7px">Chạm vào viên Pha Lê phát sáng:</p>
+        <div id="captchaCrystals" class="captcha-crystals" aria-label="Xác minh Pha Lê"></div>
+        <div id="captchaStatus" class="captcha-status">● Chưa xác minh bảo mật</div>
+      </div>
+
+      <div class="auth-actions">
+        <button id="googleSignInButton" class="google-btn spring" type="button" disabled>
+          <span class="google-letter">G</span><span>Tạo tài khoản bằng Google</span>
+        </button>
+        <div id="googleSetup" class="google-setup" hidden>
+          <label class="sr-only" for="googleClientId">Google OAuth Client ID</label>
+          <input id="googleClientId" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Google OAuth Client ID">
+          <button id="saveGoogleClientId" class="btn small" type="button">Lưu</button>
+        </div>
+        <button id="guestSignInButton" class="btn spring" type="button" disabled>Chơi ngay với tư cách Khách</button>
+      </div>
+    </section>
+  </div>
   <div class="shell">
     <header class="topbar glass" aria-label="Thông tin người chơi">
       <button class="brand spring" onclick="navigate('profile')" aria-label="Mở hồ sơ">
@@ -245,7 +297,7 @@
       {name:"Lich Chính Tả",emoji:"💀",hp:12,reward:110,words:WORDS.slice(30)}
     ];
     const TABS = [["home","⌂","Đảo"],["words","Aa","Từ vựng"],["community","✧","Cộng đồng"],["profile","♙","Bạn"]];
-    const DEFAULTS = {name:"Học viên",xp:0,coins:40,hearts:5,streak:0,lastStudy:"",bossWins:0,bestCombo:0,learned:{},mistakes:[],posts:[],dark:false,lessonIndex:0,quizCount:0,correctCount:0};
+    const DEFAULTS = {name:"Học viên",xp:0,coins:40,hearts:5,streak:0,lastStudy:"",bossWins:0,bestCombo:0,learned:{},mistakes:[],posts:[],dark:false,lessonIndex:0,quizCount:0,correctCount:0,auth:null,googleClientId:""};
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     let state;
@@ -265,6 +317,78 @@
     let currentView = "home", quiz = null, battle = null, timerId = null, noticeTimer = null, lockedAnswer = false;
     const app = document.querySelector("#app");
     const nav = document.querySelector("#bottomNav");
+    let captchaVerified = false;
+    let captchaTarget = 0;
+    const captchaCrystals = ["💎","🔷","◈","✦","🔮","❇️","❖","💠"];
+    function randomCaptcha() {
+      captchaVerified=false;
+      const shuffled=[...captchaCrystals].sort(()=>Math.random()-.5).slice(0,4);
+      captchaTarget=Math.floor(Math.random()*4);
+      document.querySelector("#captchaStatus").className="captcha-status";
+      document.querySelector("#captchaStatus").textContent="● Chưa xác minh bảo mật";
+      document.querySelector("#captchaCrystals").innerHTML=shuffled.map((crystal,index)=>`<button class="crystal spring ${index===captchaTarget?"target":""}" type="button" aria-label="${index===captchaTarget?"Pha Lê phát sáng":"Pha Lê thường"}" onclick="chooseCaptcha(${index},this)">${crystal}</button>`).join("");
+      document.querySelector("#captchaInstruction").innerHTML=`Chạm vào <strong style="color:var(--sky)">Pha Lê phát sáng</strong> bên dưới:`;
+      document.querySelector("#googleSignInButton").disabled=true;
+      document.querySelector("#guestSignInButton").disabled=true;
+    }
+    function chooseCaptcha(index,button) {
+      if (index===captchaTarget) {
+        captchaVerified=true;
+        document.querySelector("#captchaStatus").className="captcha-status ok";
+        document.querySelector("#captchaStatus").textContent="● Xác minh bảo mật thành công";
+        document.querySelector("#captchaCrystals").querySelectorAll("button").forEach(item=>item.disabled=true);
+        document.querySelector("#googleSignInButton").disabled=false;
+        document.querySelector("#guestSignInButton").disabled=false;
+      } else {
+        button.classList.remove("wrong");
+        void button.offsetWidth;
+        button.classList.add("wrong");
+        document.querySelector("#captchaStatus").textContent="● Pha Lê chưa đúng — thử lại";
+        setTimeout(randomCaptcha,550);
+      }
+    }
+    function decodeJwtPayload(token) {
+      const base64=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      const json=decodeURIComponent(atob(base64).split("").map(char=>`%${("00"+char.charCodeAt(0).toString(16)).slice(-2)}`).join(""));
+      return JSON.parse(json);
+    }
+    function handleGoogleCredential(response) {
+      try {
+        const payload=decodeJwtPayload(response.credential);
+        if (!payload.email_verified) throw new Error("Tài khoản Google chưa xác minh email.");
+        state.auth={provider:"google",email:payload.email,name:payload.name||payload.email.split("@")[0],picture:payload.picture||"",sub:payload.sub};
+        state.name=state.auth.name; state.googleClientId=getGoogleClientId(); save(); syncHud();
+        closeAuthGate(); notify("Đã tạo và đăng nhập tài khoản Google.");
+      } catch(error) { notify(error.message||"Không thể xác thực tài khoản Google."); }
+    }
+    function getGoogleClientId() { return (state.googleClientId||document.querySelector("#googleClientId")?.value||"").trim(); }
+    function initGoogleSignIn() {
+      const clientId=getGoogleClientId();
+      if (!clientId || !window.google?.accounts?.id) return false;
+      window.google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+      return true;
+    }
+    function handleGoogleSignIn() {
+      if (!captchaVerified) return notify("Hãy hoàn thành xác minh Pha Lê trước.");
+      if (!getGoogleClientId()) {
+        document.querySelector("#googleSetup").hidden=false;
+        document.querySelector("#googleClientId").focus();
+        notify("Nhập Google OAuth Client ID để kích hoạt đăng nhập.");
+        return;
+      }
+      if (!initGoogleSignIn()) return notify("Google Identity Services chưa tải xong — thử lại.");
+      window.google.accounts.id.prompt(notification=>{
+        if (notification.isNotDisplayed()) notify("Hãy chạy trang trên tên miền đã đăng ký OAuth.");
+      });
+    }
+    function guestSignIn() {
+      if (!captchaVerified) return;
+      state.auth={provider:"guest",name:"Khách",email:"",picture:"",sub:""};
+      if (!state.name||state.name==="Học viên") state.name="Khách";
+      save(); syncHud(); closeAuthGate(); notify("Bạn đang học với tư cách Khách.");
+    }
+    function closeAuthGate() { document.querySelector("#authGate").hidden=true; }
+    function openAuthGate() { document.querySelector("#authGate").hidden=false; randomCaptcha(); }
     function yesterday() { const d = new Date(); d.setDate(d.getDate()-1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
     function save() { try { localStorage.setItem("crystal-rpg",JSON.stringify(state)); } catch { notify("Không thể lưu tiến độ trên thiết bị này."); } }
     function level() { return Math.floor(Math.sqrt(state.xp/40))+1; }
@@ -276,7 +400,12 @@
       document.querySelector("#hudHearts").textContent=state.hearts;
       document.querySelector("#hudStreak").textContent=state.streak;
       document.querySelector("#hudCoins").textContent=state.coins;
-      document.querySelector("#avatar").textContent=(state.name||"HV").trim().slice(0,2).toLocaleUpperCase("vi");
+      const avatar=document.querySelector("#avatar");
+      if (state.auth?.picture) {
+        avatar.innerHTML=`<img src="${escapeHTML(state.auth.picture)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+      } else {
+        avatar.textContent=(state.name||"HV").trim().slice(0,2).toLocaleUpperCase("vi");
+      }
       document.querySelector("#themeToggle").textContent=state.dark?"☀️":"🌙";
       document.querySelector("#themeToggle").setAttribute("aria-label",state.dark?"Bật giao diện sáng":"Bật giao diện tối");
       document.documentElement.classList.toggle("dark",!!state.dark);
@@ -346,9 +475,28 @@
     }
     function renderProfile() {
       const accuracy=state.quizCount?Math.round(state.correctCount/state.quizCount*100):0,progress=levelProgress();
-      app.innerHTML=`<section class="card glass"><p class="eyebrow">Nhà thám hiểm</p><h2>Hồ sơ của bạn</h2><label class="sr-only" for="playerName">Tên người chơi</label><input class="field" id="playerName" maxlength="24" value="${escapeHTML(state.name)}" placeholder="Tên người chơi"><button class="btn spring" style="width:100%" onclick="saveName()">Lưu tên</button><div class="xp-line" style="margin-top:16px"><span>Cấp ${level()} · ${state.xp} XP tổng</span><span>${progress.floor+progress.needed} XP đến cấp tiếp</span></div><div class="progress"><i style="width:${progress.percent}%"></i></div><div class="stats-grid" style="margin-top:13px"><div class="stat"><strong>${state.streak}</strong><span>Ngày liên tiếp</span></div><div class="stat"><strong>${state.coins}</strong><span>Pha lê</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div></div></section><section class="card glass"><div class="card-title">⚙️ Tuỳ chỉnh</div><button class="btn soft" onclick="toggleTheme()" style="width:100%">Đổi giao diện ${state.dark?"sáng ☀️":"tối 🌙"}</button><p class="muted" style="margin-top:10px">Tiến độ học được lưu trên thiết bị này. Đăng nhập Google và đồng bộ đám mây chưa được cấu hình trong bản demo.</p><button class="btn soft" onclick="resetProgress()" style="width:100%;margin-top:12px">Đặt lại tiến độ</button></section>`;
+      const account=state.auth?.provider==="google"
+        ? `<div class="review-word"><div><div class="word-en">${escapeHTML(state.auth.name)}</div><div class="word-vi">${escapeHTML(state.auth.email)}</div></div><span class="tag">GOOGLE</span></div><button class="btn soft" onclick="logoutAccount()" style="width:100%;margin-top:8px">Đăng xuất Google</button>`
+        : `<p class="muted">Hiện tại: ${state.auth?.provider==="guest"?"tài khoản Khách":"chưa đăng nhập"}</p><button class="btn soft" onclick="openAuthGate()" style="width:100%;margin-top:8px">Đăng nhập / Tạo tài khoản</button>`;
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Nhà thám hiểm</p><h2>Hồ sơ của bạn</h2><label class="sr-only" for="playerName">Tên người chơi</label><input class="field" id="playerName" maxlength="24" value="${escapeHTML(state.name)}" placeholder="Tên người chơi"><button class="btn spring" style="width:100%" onclick="saveName()">Lưu tên</button><div style="margin-top:14px">${account}</div><div class="xp-line" style="margin-top:16px"><span>Cấp ${level()} · ${state.xp} XP tổng</span><span>${progress.floor+progress.needed} XP đến cấp tiếp</span></div><div class="progress"><i style="width:${progress.percent}%"></i></div><div class="stats-grid" style="margin-top:13px"><div class="stat"><strong>${state.streak}</strong><span>Ngày liên tiếp</span></div><div class="stat"><strong>${state.coins}</strong><span>Pha lê</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div></div></section><section class="card glass"><div class="card-title">⚙️ Tuỳ chỉnh</div><button class="btn soft" onclick="toggleTheme()" style="width:100%">Đổi giao diện ${state.dark?"sáng ☀️":"tối 🌙"}</button><label class="muted" for="profileGoogleClientId" style="display:block;margin-top:12px">Google OAuth Client ID</label><input id="profileGoogleClientId" class="field" style="margin-top:6px" value="${escapeHTML(state.googleClientId||"")}" placeholder="Ví dụ: ...apps.googleusercontent.com"><button class="btn soft" onclick="saveGoogleClientId()" style="width:100%">Lưu Google Client ID</button><p class="muted" style="margin-top:10px">Client ID là cấu hình công khai của Google OAuth. Dải tên miền trang cần được thêm vào Google Cloud Console trước khi đăng nhập.</p><button class="btn soft" onclick="resetProgress()" style="width:100%;margin-top:12px">Đặt lại tiến độ</button></section>`;
     }
     function saveName() { const value=document.querySelector("#playerName").value.trim(); state.name=value.slice(0,24)||"Học viên"; save(); syncHud(); renderProfile(); notify("Đã lưu tên của bạn"); }
+    function saveGoogleClientId() {
+      const input=document.querySelector("#profileGoogleClientId");
+      state.googleClientId=(input?.value||document.querySelector("#googleClientId")?.value||"").trim();
+      save();
+      if (state.googleClientId) {
+        document.querySelector("#googleSetup").hidden=true;
+        initGoogleSignIn();
+        notify("Đã lưu Google OAuth Client ID.");
+      } else notify("Nhập Google OAuth Client ID để tiếp tục.");
+    }
+    function logoutAccount() {
+      if (window.google?.accounts?.id) window.google.accounts.id.disableAutoSelect();
+      state.auth=null;
+      state.name="Học viên";
+      save(); syncHud(); openAuthGate(); renderProfile();
+    }
     function resetProgress() { if (!confirm("Xóa tiến độ học đã lưu trên thiết bị này?")) return; localStorage.removeItem("crystal-rpg"); location.reload(); }
     function toggleTheme() { state.dark=!state.dark; save(); syncHud(); if(currentView==="profile")renderProfile(); }
     function renderCommunity() {
@@ -495,9 +643,27 @@
     function leaveBoss() { battle=null; navigate("boss"); }
     function toggleTheme() { state.dark=!state.dark;save();syncHud(); }
     document.querySelector("#themeToggle").addEventListener("click",toggleTheme);
+    document.querySelector("#refreshCaptcha").addEventListener("click",randomCaptcha);
+    document.querySelector("#googleSignInButton").addEventListener("click",handleGoogleSignIn);
+    document.querySelector("#guestSignInButton").addEventListener("click",guestSignIn);
+    document.querySelector("#saveGoogleClientId").addEventListener("click",()=>{
+      state.googleClientId=document.querySelector("#googleClientId").value.trim();
+      save();
+      if (state.googleClientId) {
+        document.querySelector("#googleSetup").hidden=true;
+        if (initGoogleSignIn()) notify("Đã cấu hình Google — nhấn đăng nhập lại.");
+        else notify("Google Identity Services chưa tải xong.");
+      } else notify("Nhập Google OAuth Client ID.");
+    });
     if(state.dark)document.documentElement.classList.add("dark");
     syncHud();
-    navigate("home");
+    if (state.auth) {
+      closeAuthGate();
+      navigate("home");
+    } else {
+      openAuthGate();
+      navigate("home");
+    }
   </script>
 </body>
 </html>
