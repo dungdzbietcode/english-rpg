@@ -1,117 +1,503 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eafaf6">
-<link rel="icon" href="data:,">
-<title>English Learning RPG</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b3b34;background:#eafaf6;font-synthesis:none}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{--bg:#eafaf6;--card:#fff;--soft:#d4f3ea;--line:#a8e3d2;--accent:#0f9d8a;--accent2:#4fd1b5;--text:#0b3b34;--muted:#4b8a7f;--danger:#ef4565;--gold:#e8a400;margin:0;min-height:100vh;padding-bottom:82px;background:var(--bg);color:var(--text);transition:background .2s}
-body[data-tab=you]{--bg:#e7f2ff;--soft:#d9eaff;--line:#b5d3ff;--accent:#2f80ed;--accent2:#56ccf2;--text:#12305c;--muted:#5b7aa6}
-body[data-tab=comm]{--bg:#fff6e0;--card:#fffdf5;--soft:#ffeab5;--line:#f3d27a;--accent:#f59e0b;--accent2:#fb7185;--text:#4a3200;--muted:#8a6d2b}
-body[data-tab=multi]{--bg:#ecefff;--soft:#dfe4ff;--line:#c3ccff;--accent:#4f5bd5;--accent2:#8b95ff;--text:#1c2260;--muted:#6a73b8}
-body[data-tab=quiz]{--bg:#f1ecff;--soft:#e5dcff;--line:#cbbcff;--accent:#7c4dff;--accent2:#b388ff;--text:#2a1a5e;--muted:#7a6aa8}
-body[data-tab=boss]{--bg:#160a10;--card:#24111b;--soft:#351826;--line:#5a2640;--accent:#ff4d6d;--accent2:#ffb703;--text:#ffe9ee;--muted:#c58a9a}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:11px max(14px,calc((100vw - 560px)/2));background:var(--card);border-bottom:2px solid var(--line)}
-.logo{font:800 15px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-.stats{display:flex;gap:6px}.chip{display:flex;align-items:center;gap:4px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--soft);font-size:13px;font-weight:800}
-main{max-width:560px;margin:0 auto;padding:14px}
-.card{margin-bottom:14px;padding:16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
-h1,h2{margin:0 0 12px;color:var(--accent);font:800 15px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
-h1{font-size:18px}.muted,.quote{color:var(--muted);font-size:13px;line-height:1.55}
-.bar{height:12px;overflow:hidden;border:2px solid var(--line);border-radius:8px;background:var(--soft)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
-button,input,textarea,select{font:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #0003}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #0003}button:disabled{opacity:.45;box-shadow:none}
-button.alt{border:2px solid var(--line);background:var(--soft);color:var(--text);box-shadow:0 4px 0 var(--line)}
-button.danger{background:var(--danger)}.row{display:flex;gap:10px}.row>*{flex:1}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:12px;border-radius:12px;background:var(--soft);text-align:center}.stat b{display:block;color:var(--accent);font-size:22px}.stat span{color:var(--muted);font-size:12px}
-.quest{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:2px solid var(--soft);font-size:13px}.quest:last-child{border:0}.tag{color:var(--accent);font:700 11px ui-monospace,monospace}
-.choice{width:100%;margin-bottom:9px;justify-content:flex-start;border:2px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 3px 0 var(--line);text-align:left}.choice.correct{border-color:#22b866;background:#22b866;color:white}.choice.wrong{border-color:var(--danger);background:var(--danger);color:white}
-.prompt{min-height:115px;display:grid;place-items:center;margin:12px 0;padding:16px;border:2px solid var(--line);border-radius:15px;background:var(--card);text-align:center}.prompt strong{font-size:30px}.prompt small{display:block;margin-top:8px;color:var(--muted)}
-input[type=text],textarea,select{width:100%;margin:0 0 11px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
-.bar.timer{margin:10px 0 14px}.monster{margin:5px auto 10px;text-align:center;font-size:80px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:3px;padding:6px;background:var(--card);border-top:2px solid var(--line)}
-nav button{flex:1;flex-direction:column;gap:2px;padding:7px 2px;background:transparent;color:var(--muted);font-size:10px;box-shadow:none}
-nav button.active{background:var(--soft);color:var(--accent)}nav .icon{font-size:21px;line-height:1.1}
-.msg{min-height:22px;margin:8px 0;text-align:center;font-weight:800}
-.post{padding:13px 0;border-bottom:2px solid var(--soft)}.post:last-child{border:0}.post h3{margin:6px 0;font-size:17px}
-.toast{position:fixed;top:66px;left:50%;z-index:10;transform:translateX(-50%);padding:9px 16px;border-radius:20px;background:var(--gold);color:#3b2600;font:800 13px ui-monospace,monospace}
-@media(max-width:380px){header{padding-left:9px;padding-right:9px}.chip{padding:3px 5px}main{padding:10px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d9f0fd">
+  <link rel="icon" href="data:,">
+  <title>English RPG — Quần Đảo Pha Lê</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --text: #102d42;
+      --text-soft: #3c6178;
+      --muted: #6b899d;
+      --glass: rgba(255,255,255,.62);
+      --glass-high: rgba(255,255,255,.84);
+      --glass-line: rgba(255,255,255,.86);
+      --subpill: rgba(255,255,255,.48);
+      --shadow: 0 18px 40px -15px rgba(18,56,86,.18), 0 3px 12px rgba(18,56,86,.06);
+      --sky: #168fc1;
+      --teal: #18a990;
+      --pink: #e96887;
+      --gold: #d79a16;
+      --bg-a: #d9f0fd;
+      --bg-b: #e7f9f1;
+      --bg-c: #f2ecfe;
+      --good: #198e6b;
+      --bad: #cf4564;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      font-synthesis: none;
+    }
+    html.dark {
+      color-scheme: dark;
+      --text: #eff8fd;
+      --text-soft: #bad1e0;
+      --muted: #89a9bd;
+      --glass: rgba(15,27,45,.68);
+      --glass-high: rgba(22,39,63,.88);
+      --glass-line: rgba(255,255,255,.2);
+      --subpill: rgba(11,20,34,.5);
+      --shadow: 0 22px 48px -12px rgba(2,8,20,.62), 0 4px 16px rgba(2,8,20,.3);
+      --bg-a: #081526;
+      --bg-b: #0e2338;
+      --bg-c: #161836;
+      --good: #63d7ae;
+      --bad: #ff829c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh; margin: 0; padding: 14px 14px 100px; overflow-x: hidden;
+      color: var(--text); background: linear-gradient(160deg,var(--bg-a),var(--bg-b) 50%,var(--bg-c));
+      transition: color .3s, background .4s;
+    }
+    button,input,select,textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+    .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .orb { position: absolute; width: 360px; height: 360px; border-radius: 50%; filter: blur(80px); opacity: .55; animation: drift 16s ease-in-out infinite; }
+    .orb.one { top: -150px; left: -100px; background: #71ccf4; }
+    .orb.two { top: 35%; right: -170px; background: #76ddbd; animation-delay: -5s; }
+    .orb.three { bottom: -180px; left: 20%; background: #aaa4f6; animation-delay: -10s; }
+    @keyframes drift { 50% { transform: translate(28px,-20px) scale(1.08); } }
+    @keyframes bob { 50% { transform: translateY(-7px); } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(14,165,233,0); } }
+    .shell { width: min(100%,760px); margin: 0 auto; }
+    .glass {
+      background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow);
+      backdrop-filter: blur(24px) saturate(175%); -webkit-backdrop-filter: blur(24px) saturate(175%);
+    }
+    .glass-high {
+      background: var(--glass-high); border: 1px solid var(--glass-line); box-shadow: var(--shadow);
+      backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%);
+    }
+    .subpill { background: var(--subpill); border: 1px solid var(--glass-line); }
+    .topbar { position: sticky; top: 10px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 999px; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; border: 0; border-radius: 999px; padding: 5px 10px 5px 5px; background: var(--subpill); font-size: 11px; font-weight: 800; }
+    .avatar { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 50%; color: white; background: linear-gradient(140deg,#4db9ec,#19b694); font-size: 11px; font-weight: 900; }
+    .island-name { overflow: hidden; max-width: 124px; color: var(--sky); text-overflow: ellipsis; white-space: nowrap; }
+    .hud { display: flex; align-items: center; gap: 5px; }
+    .hud-pill { display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+    .theme-btn,.icon-btn { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; font-size: 15px; }
+    .spring { transition: transform .24s cubic-bezier(.34,1.56,.64,1), background .2s, box-shadow .2s; }
+    .spring:hover:not(:disabled) { transform: translateY(-2px); }
+    .spring:active:not(:disabled) { transform: scale(.96); }
+    main { min-height: calc(100dvh - 112px); padding: 14px 0; }
+    .view { animation: reveal .3s ease both; }
+    .card { margin-bottom: 12px; padding: 16px; border-radius: 22px; }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; font-size: 13px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+    .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { margin-bottom: 6px; font: 700 30px/1.05 Georgia,serif; letter-spacing: -.03em; }
+    h2 { margin-bottom: 7px; font-size: 19px; line-height: 1.25; }
+    h3 { margin-bottom: 5px; font-size: 14px; }
+    p { margin-bottom: 0; }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .welcome { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 2px; }
+    .welcome-copy { min-width: 0; }
+    .welcome-copy .muted { max-width: 440px; }
+    .level-orb { display: grid; width: 64px; height: 64px; flex: 0 0 auto; place-items: center; border: 5px solid rgba(22,143,193,.22); border-top-color: var(--sky); border-right-color: var(--teal); border-radius: 50%; background: var(--glass); font-size: 13px; font-weight: 900; }
+    .row { display: flex; align-items: center; gap: 9px; }
+    .row > * { flex: 1; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 10px 13px; border: 1px solid transparent; border-radius: 999px; color: white; background: linear-gradient(110deg,#168fc1,#18a990); box-shadow: 0 6px 16px rgba(22,143,193,.2); font-size: 12px; font-weight: 900; }
+    .btn.soft { color: var(--text); background: var(--subpill); border-color: var(--glass-line); box-shadow: none; }
+    .btn.rose { background: linear-gradient(110deg,#ec6885,#ed9b80); }
+    .btn.gold { background: linear-gradient(110deg,#e6a520,#ed826b); }
+    .btn.small { min-height: 32px; padding: 7px 10px; font-size: 10px; }
+    .hub-row { display: flex; gap: 7px; overflow-x: auto; padding: 1px 1px 6px; scrollbar-width: none; }
+    .hub-row::-webkit-scrollbar { display:none; }
+    .hub { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 999px; color: var(--text-soft); font-size: 10px; font-weight: 900; }
+    .hub-badge { display: grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; border-radius: 99px; color: #b53659; background: rgba(233,104,135,.18); font-size: 9px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin: 18px 2px 10px; }
+    .section-heading h2 { margin: 0; }
+    .text-btn { border: 0; padding: 5px 2px; color: var(--sky); background: transparent; font-size: 11px; font-weight: 900; }
+    .xp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 7px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .progress { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(80,145,172,.15); }
+    .progress > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#37aedb,#24bd98); transition: width .3s; }
+    .map { position: relative; overflow: hidden; padding: 12px; border-radius: 22px; }
+    .map::before { position: absolute; inset: 0; content: ""; opacity: .28; background-image: radial-gradient(rgba(54,143,179,.28) 1px,transparent 1px); background-size: 18px 18px; pointer-events:none; }
+    .island-list { position: relative; display: grid; gap: 9px; }
+    .island { position: relative; display: flex; align-items: center; gap: 11px; width: 90%; min-height: 68px; padding: 10px 12px; border-radius: 20px; color: var(--text); text-align: left; }
+    .island:nth-child(even) { margin-left: auto; }
+    .island-icon { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border-radius: 16px; background: linear-gradient(145deg,rgba(117,215,244,.5),rgba(87,204,173,.34)); font-size: 23px; animation: bob 4s ease-in-out infinite; }
+    .island.locked { opacity: .62; filter: saturate(.55); }
+    .island.locked .island-icon { background: rgba(145,164,179,.2); }
+    .island-info { flex: 1; min-width: 0; }
+    .island-info strong { display: block; margin-bottom: 3px; font-size: 12px; }
+    .island-info small { color: var(--muted); font-size: 10px; }
+    .island-action { flex: 0 0 auto; color: var(--sky); font-size: 10px; font-weight: 900; }
+    .pulse { animation: pulse 2s infinite; }
+    .lesson-card { display: flex; align-items: center; gap: 12px; }
+    .lesson-art { display: grid; width: 68px; height: 68px; flex: 0 0 auto; place-items: center; border-radius: 20px; background: linear-gradient(145deg,rgba(62,183,222,.35),rgba(74,203,164,.35)); font-size: 32px; }
+    .lesson-copy { flex: 1; min-width: 0; }
+    .lesson-copy .muted { font-size: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+    .stat { padding: 12px; border-radius: 16px; background: var(--subpill); text-align: center; }
+    .stat strong { display: block; margin-bottom: 3px; color: var(--sky); font-size: 21px; }
+    .stat span { color: var(--muted); font-size: 10px; }
+    .daily-list { display: grid; gap: 9px; }
+    .daily-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+    .daily-item strong { font-size: 11px; }
+    .review-word { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--glass-line); }
+    .review-word:last-child { border-bottom: 0; }
+    .word-en { font-size: 14px; font-weight: 900; }
+    .word-vi { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .tag { padding: 5px 8px; border-radius: 999px; color: var(--sky); background: rgba(22,143,193,.1); font-size: 9px; font-weight: 900; }
+    .quiz-prompt { display: grid; min-height: 136px; place-items: center; margin: 12px 0; padding: 18px; border-radius: 20px; background: var(--glass-high); text-align: center; }
+    .quiz-prompt strong { font: 700 32px Georgia,serif; }
+    .quiz-prompt small { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .answer-list { display: grid; gap: 8px; }
+    .answer { padding: 12px; border: 1px solid var(--glass-line); border-radius: 15px; color: var(--text); background: var(--subpill); font-size: 12px; font-weight: 800; text-align: left; }
+    .answer.correct { color: #fff; background: #159b77; }
+    .answer.incorrect { color: #fff; background: #d64e69; }
+    .letter-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .letter { min-width: 40px; padding: 10px; color: var(--text); background: var(--subpill); border-color: var(--glass-line); }
+    .letter:disabled { opacity: .3; }
+    .answer-message { min-height: 24px; margin: 10px 0 0; color: var(--good); font-size: 12px; font-weight: 900; text-align: center; }
+    .boss-hero { position: relative; display: grid; min-height: 210px; place-items: center; overflow: hidden; margin: 10px 0; border-radius: 22px; background: radial-gradient(circle at 50% 45%,rgba(244,111,148,.33),rgba(56,24,49,.62)); }
+    .boss-emoji { font-size: 82px; filter: drop-shadow(0 10px 15px rgba(0,0,0,.24)); }
+    .boss-hp { color: var(--pink); }
+    .field { width: 100%; margin: 0 0 9px; padding: 12px 14px; border: 1px solid var(--glass-line); border-radius: 14px; color: var(--text); background: var(--subpill); font-size: 13px; }
+    textarea.field { min-height: 82px; resize: vertical; }
+    .word-cloud { display: flex; flex-wrap: wrap; gap: 7px; }
+    .word-chip { padding: 8px 10px; border-radius: 99px; background: var(--subpill); font-size: 11px; }
+    .word-chip b { margin-right: 4px; }
+    .feed-item { padding: 12px 0; border-bottom: 1px solid var(--glass-line); }
+    .feed-item:last-child { border-bottom: 0; }
+    .feed-item h3 { margin: 7px 0 4px; font-size: 14px; }
+    .feed-item a { display: inline-block; margin-top: 7px; color: var(--sky); font-size: 11px; font-weight: 900; }
+    .empty { padding: 20px 8px; color: var(--muted); font-size: 12px; text-align: center; }
+    .bottom-nav { position: fixed; bottom: max(10px,env(safe-area-inset-bottom)); left: 50%; z-index: 8; display: grid; width: min(calc(100% - 24px),520px); grid-template-columns: repeat(4,1fr); gap: 4px; padding: 6px; transform: translateX(-50%); border-radius: 999px; }
+    .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; padding: 5px 2px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: 9px; font-weight: 900; }
+    .tab span:first-child { font-size: 18px; line-height: 1; }
+    .tab.active { color: var(--sky); background: var(--subpill); }
+    .notice { position: fixed; top: 74px; left: 50%; z-index: 20; max-width: calc(100% - 30px); padding: 10px 15px; transform: translateX(-50%); border-radius: 999px; color: var(--text); background: var(--glass-high); box-shadow: var(--shadow); font-size: 11px; font-weight: 900; animation: reveal .2s ease both; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    @media(min-width:650px) {
+      body { padding-top: 20px; }
+      .welcome { margin-top: 21px; }
+      .home-grid { display: grid; grid-template-columns: 1.2fr .8fr; align-items: start; gap: 12px; }
+      .home-grid .map-card { grid-row: span 2; }
+      .stats-grid { grid-template-columns: repeat(4,1fr); }
+      .bottom-nav { bottom: 18px; }
+    }
+    @media(max-width:370px) {
+      body { padding-right: 9px; padding-left: 9px; }
+      .topbar { gap: 4px; padding: 7px; }
+      .hud { gap: 3px; }
+      .hud-pill { padding: 5px 6px; font-size: 10px; }
+      .island-name { max-width: 82px; }
+      h1 { font-size: 25px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+    }
+  </style>
 </head>
-<body data-tab="home">
-<header><div class="logo">⚔ English RPG</div><div class="stats"><div class="chip" style="color:#ef4565">♥ <span id="hearts">5</span></div><div class="chip" style="color:#ff8a1f">🔥 <span id="streak">0</span></div><div class="chip" style="color:#d79500">◉ <span id="gold">0</span></div></div></header>
-<main id="app"></main>
-<nav id="nav" aria-label="Điều hướng"></nav>
-<script>
-"use strict";
-const WORDS=[
-["coffee","cà phê","I need coffee."],["routine","thói quen","My routine is simple."],["schedule","lịch trình","What's your schedule?"],["improve","cải thiện","I want to improve."],["challenge","thử thách","This is a big challenge."],["achieve","đạt được","Achieve your goals."],["borrow","mượn","Can I borrow a pen?"],["lend","cho mượn","Lend me your book."],["experience","kinh nghiệm","I have experience."],["decide","quyết định","I decide to learn."],["remember","nhớ","I remember you."],["forget","quên","Don't forget it."],["meeting","cuộc họp","A meeting at nine."],["deadline","hạn chót","The deadline is Friday."],["salary","lương","A good salary."],["travel","du lịch","I love to travel."],["arrive","đến nơi","We arrive at noon."],["delay","trì hoãn","The flight has a delay."],["weather","thời tiết","Nice weather today."],["healthy","khỏe mạnh","Eat healthy food."],["tired","mệt","I am so tired."],["hungry","đói","I'm hungry."],["suggest","đề xuất","I suggest a plan."],["prefer","thích hơn","I prefer tea."],["enough","đủ","That's enough."],["through","xuyên qua","Walk through the door."],["although","mặc dù","Although it rained, we went."],["guess","đoán","Guess what happened."],["believe","tin","I believe you."],["explain","giải thích","Please explain it."],["choose","chọn","Choose one."],["invite","mời","I invite you to dinner."],["visit","thăm","I visit my aunt."],["order","gọi món","I order a pizza."],["wait","chờ","Wait for me."],["enjoy","tận hưởng","Enjoy the music."],["probably","có lẽ","It will probably rain."],["finally","cuối cùng","Finally, we made it."],["careful","cẩn thận","Be careful."],["busy","bận","I am busy today."]
-];
-const BOSSES=[["Slime Grammar","🟢",5],["Goblin Vocab","👺",7],["Dragon Tense","🐉",9],["Lich Spelling","💀",12]];
-const today=()=>new Date().toISOString().slice(0,10);
-const defaults={name:"Player",xp:0,gold:0,hearts:5,streak:0,last:"",wins:0,bestCombo:0,words:{},stats:{total:0,correct:0},posts:[],daily:""};
-let data;
-try{data={...defaults,...JSON.parse(localStorage.getItem("english-rpg")||"{}")}}catch{data={...defaults}}
-data.words=data.words||{};data.stats=data.stats||{total:0,correct:0};data.posts=data.posts||[];
-const app=document.querySelector("#app"), nav=document.querySelector("#nav");
-let page="home",quiz=null,boss=null,timer=null,answered=false;
-const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-const save=()=>localStorage.setItem("english-rpg",JSON.stringify(data));
-if(data.daily!==today()){if(data.last!==new Date(Date.now()-86400000).toISOString().slice(0,10))data.streak=0;data.hearts=5;data.daily=today();save()}
-const level=()=>Math.floor(Math.sqrt(data.xp/40))+1;
-const pick=list=>list[Math.floor(Math.random()*list.length)];
-const shuffle=list=>[...list].sort(()=>Math.random()-.5);
-const buttons=[["home","⌂","Home"],["you","♙","Bạn"],["comm","▤","Cộng đồng"],["multi","♧","Nhiều người"]];
-function hud(){document.querySelector("#hearts").textContent=data.hearts;document.querySelector("#streak").textContent=data.streak;document.querySelector("#gold").textContent=data.gold}
-function setPage(next){clearInterval(timer);timer=null;if(next!=="quiz")quiz=null;if(next!=="boss")boss=null;page=next;document.body.dataset.tab=next;nav.innerHTML=buttons.map(([id,icon,label])=>`<button class="${next===id||((next==="quiz"||next==="boss")&&id==="home")?"active":""}" onclick="setPage('${id}')"><span class="icon">${icon}</span>${label}</button>`).join("");render();window.scrollTo(0,0)}
-function gain(xp,gold){const before=level();data.xp+=xp;data.gold+=gold;if(data.last!==today()){data.streak++;data.last=today()}save();hud();toast(`+${xp} XP`);if(level()>before)setTimeout(()=>toast(`LEVEL ${level()}!`),700)}
-function toast(text){const el=document.createElement("div");el.className="toast";el.textContent=text;document.body.appendChild(el);setTimeout(()=>el.remove(),1100)}
-function mastered(){return WORDS.filter(word=>(data.words[word[0]]||0)>=4).length}
-function render(){if(page==="home")home();else if(page==="you")profile();else if(page==="comm")community();else if(page==="multi")multiplayer();else if(page==="quiz")quiz?drawQuestion():quizStart();else if(page==="boss")boss?drawBoss():bossPicker()}
-function home(){const current=40*(level()-1)**2,next=40*level()**2,progress=Math.max(0,Math.min(100,(data.xp-current)/(next-current)*100));const accuracy=data.stats.total?Math.round(data.stats.correct/data.stats.total*100):0;
-app.innerHTML=`<section class="card"><h1>${escapeHTML(data.name)} · LV ${level()}</h1><div class="bar"><i style="width:${progress}%"></i></div><p class="quote">${data.xp-current}/${next-current} XP đến cấp tiếp theo · Boss đã hạ: ${data.wins}</p></section>
-<section class="card"><h2>Chơi</h2><div class="row"><button onclick="setPage('quiz')">❔ Quiz</button><button onclick="setPage('boss')" style="background:#ff4d6d">⚔ Boss</button></div></section>
-<section class="card"><h2>Quest hôm nay</h2><div class="quest"><span>Hoàn thành 1 vòng quiz</span><span class="tag">${data.stats.total? "✓":"0/1"} · +30 XP</span></div><div class="quest"><span>Ôn từ vựng và tích lũy XP</span><span class="tag">${Math.min(data.stats.correct,10)}/10</span></div><p class="quote">Chơi quiz để luyện từ mới và nhận thưởng.</p></section>
-<section class="card"><h2>Từ vựng & tiến độ</h2><div class="grid"><div class="stat"><b>${mastered()}/${WORDS.length}</b><span>Đã thuộc</span></div><div class="stat"><b>${WORDS.filter(w=>data.words[w[0]]===0).length}</b><span>Hay sai</span></div><div class="stat"><b>${WORDS.filter(w=>data.words[w[0]]===undefined).length}</b><span>Chưa gặp</span></div><div class="stat"><b>${accuracy}%</b><span>Quiz chính xác</span></div></div></section>
-<section class="card"><h2>Quote hôm nay</h2><p class="quote">${escapeHTML(pick(["Học tiếng Anh không khó, quan trọng là mở app mỗi ngày.","Mỗi ngày một chút, một năm sau bạn sẽ tiến bộ rất nhiều.","Sai một câu không sao — bỏ cuộc mới mất cơ hội.","Không ai sinh ra đã giỏi; luyện tập sẽ giúp bạn tiến bộ."]))}</p></section>`;
-}
-function profile(){const acc=data.stats.total?Math.round(data.stats.correct/data.stats.total*100):0;app.innerHTML=`<section class="card"><h2>Hồ sơ</h2><label class="tag" for="playerName">Tên người chơi</label><input id="playerName" type="text" maxlength="20" value="${escapeHTML(data.name)}"><button onclick="saveName()" style="width:100%">Lưu tên</button><div class="grid" style="margin-top:14px"><div class="stat"><b>${level()}</b><span>Cấp độ</span></div><div class="stat"><b>${data.xp}</b><span>Tổng XP</span></div><div class="stat"><b>${data.streak}</b><span>Streak ngày</span></div><div class="stat"><b>${data.gold}</b><span>Vàng</span></div><div class="stat"><b>${data.wins}</b><span>Boss đã hạ</span></div><div class="stat"><b>${acc}%</b><span>Quiz chính xác</span></div></div></section><section class="card"><h2>Cài đặt & dữ liệu</h2><p class="quote">Tiến độ được lưu trên thiết bị này bằng bộ nhớ trình duyệt.</p><button class="danger" onclick="resetGame()" style="width:100%">Đặt lại tiến độ</button></section>`}
-function saveName(){data.name=document.querySelector("#playerName").value.trim().slice(0,20)||"Player";save();home();toast("Đã lưu tên")}
-function resetGame(){if(confirm("Xóa toàn bộ tiến độ trên thiết bị này?")){localStorage.removeItem("english-rpg");location.reload()}}
-function community(){app.innerHTML=`<section class="card"><h2>Chia sẻ sản phẩm</h2><input id="postName" type="text" maxlength="50" placeholder="Tên sản phẩm"><select id="postKind"><option>Web</option><option>Game</option><option>Ứng dụng</option><option>Phim</option><option>Khác</option></select><textarea id="postDesc" rows="3" maxlength="300" placeholder="Mô tả ngắn"></textarea><input id="postLink" type="text" maxlength="200" placeholder="Link https://... (không bắt buộc)"><button onclick="addPost()" style="width:100%">Đăng bài</button><p class="quote">Bài đăng chỉ lưu trên thiết bị này; chưa được chia sẻ với người khác.</p></section><section class="card"><h2>Bài đã đăng</h2><div id="posts">${postList()}</div></section>`}
-function postList(){return data.posts.length?data.posts.map((post,i)=>`<article class="post"><span class="tag">${escapeHTML(post.kind)} · ${escapeHTML(post.date)}</span><h3>${escapeHTML(post.name)}</h3>${post.desc?`<p class="quote">${escapeHTML(post.desc)}</p>`:""}${post.link?`<a href="${escapeHTML(post.link)}" target="_blank" rel="noopener noreferrer">Mở liên kết</a>`:""}<button class="alt" onclick="deletePost(${i})" style="margin-left:8px;padding:7px 10px">Xóa</button></article>`).join(""):`<p class="quote">Chưa có bài đăng nào.</p>`}
-function addPost(){const name=document.querySelector("#postName").value.trim(),desc=document.querySelector("#postDesc").value.trim(),link=document.querySelector("#postLink").value.trim();if(!name){toast("Hãy nhập tên sản phẩm");return}if(link&&!/^https?:\/\/[^\s]+$/i.test(link)){toast("Liên kết cần bắt đầu bằng http:// hoặc https://");return}data.posts.unshift({name,desc,link,kind:document.querySelector("#postKind").value,date:today()});data.posts=data.posts.slice(0,50);save();community();toast("Đã lưu bài đăng")}
-function deletePost(index){data.posts.splice(index,1);save();community()}
-function multiplayer(){app.innerHTML=`<section class="card" style="text-align:center"><div style="font-size:64px">♧</div><h2>Chơi cùng bạn bè</h2><span class="tag">SẮP RA MẮT</span><p class="quote">Các trận đấu 1v1, phòng bạn bè và bảng xếp hạng đang được chuẩn bị.</p></section>${[["Đấu từ vựng 1v1","So tài từ vựng theo thời gian thực."],["Phòng bạn bè","Tạo phòng và mời bạn cùng chơi."],["Giải đấu tuần","Leo bảng xếp hạng và nhận thưởng."]].map(([title,desc])=>`<section class="card"><h2>🔒 ${title}</h2><p class="quote">${desc}</p><button class="alt" disabled style="width:100%">Sắp ra mắt</button></section>`).join("")}`}
-function quizStart(){app.innerHTML=`<section class="card"><button class="alt" onclick="setPage('home')">← Về Home</button><h2 style="margin-top:14px">Vòng Quiz</h2><p class="quote">10 câu hỏi dịch từ, chọn nghĩa hoặc xếp chữ. Trả lời nhanh để nhận thêm XP; câu sai sẽ gặp lại thường xuyên hơn.</p><div class="grid"><div class="stat"><b>${data.hearts}</b><span>Tim</span></div><div class="stat"><b>x${data.bestCombo}</b><span>Combo tốt nhất</span></div></div><button onclick="beginQuiz()" ${data.hearts<=0?"disabled":""} style="width:100%;margin-top:14px">Bắt đầu chơi</button>${data.hearts<=0?'<p class="msg">Hết tim, hãy quay lại ngày mai nhé.</p>':""}</section>`}
-function beginQuiz(){quiz={n:0,right:0,combo:0,best:0,xp:0,wrong:[],word:null,started:0,duration:15000};nextQuestion()}
-function nextQuestion(){clearInterval(timer);answered=false;if(!quiz)return;if(quiz.n>=10||data.hearts<=0){finishQuiz();return}
-let word=pick(WORDS),attempt=0;while(word===quiz.word&&attempt++<8)word=pick(WORDS);quiz.word=word;quiz.type=pick(["translate","meaning","spell"]);quiz.started=Date.now();
-if(quiz.type==="spell"){quiz.letters=shuffle(word[0].split(""));quiz.chosen=[]}else{quiz.options=shuffle([word,...shuffle(WORDS.filter(x=>x!==word)).slice(0,3)])}
-drawQuestion();timer=setInterval(()=>{const progress=document.querySelector("#timer i");if(progress)progress.style.width=Math.max(0,100-(Date.now()-quiz.started)/quiz.duration*100)+"%";if(Date.now()-quiz.started>=quiz.duration)answer(false,null)},100)}
-function drawQuestion(){if(!quiz)return;const w=quiz.word,spell=quiz.type==="spell";let prompt=quiz.type==="meaning"?w[0]:w[1],question=quiz.type==="meaning"?"Chọn nghĩa tiếng Việt":spell?"Xếp chữ thành từ tiếng Anh":"Dịch sang tiếng Anh";
-let content=spell?`<div class="prompt"><div><strong>${escapeHTML(prompt)}</strong><small>${question}</small></div></div><div class="row" style="justify-content:center;flex-wrap:wrap">${quiz.letters.map((letter,i)=>`<button class="alt" onclick="chooseLetter(${i})" ${quiz.chosen.includes(i)?"disabled":""}>${letter}</button>`).join("")}</div><p class="msg">${quiz.chosen.map(i=>quiz.letters[i]).join("")}</p><button class="alt" onclick="undoLetter()">Xóa chữ cuối</button>`:`<div class="prompt"><div><strong>${escapeHTML(prompt)}</strong><small>${question}</small></div></div>${quiz.options.map((option,i)=>`<button class="choice" onclick="chooseAnswer(${i})">${escapeHTML(quiz.type==="meaning"?option[1]:option[0])}</button>`).join("")}`;
-app.innerHTML=`<section class="card"><div class="tag" style="display:flex;justify-content:space-between"><span>CÂU ${quiz.n+1}/10</span><span>COMBO x${quiz.combo}</span><span>TIM ${data.hearts}</span></div><div class="bar timer" id="timer"><i style="width:100%"></i></div>${content}<div id="result" class="msg"></div></section>`}
-function chooseLetter(index){if(answered||quiz.chosen.includes(index))return;quiz.chosen.push(index);if(quiz.chosen.length===quiz.word[0].length)answer(quiz.chosen.map(i=>quiz.letters[i]).join("")===quiz.word[0],null);else drawQuestion()}
-function undoLetter(){if(answered||!quiz.chosen.length)return;quiz.chosen.pop();drawQuestion()}
-function chooseAnswer(index){answer(quiz.type==="meaning"?quiz.options[index]===quiz.word:quiz.options[index]===quiz.word,index)}
-function answer(correct,selected){if(answered||!quiz)return;answered=true;clearInterval(timer);const word=quiz.word;data.stats.total++;
-if(correct){data.stats.correct++;quiz.combo++;quiz.best=Math.max(quiz.best,quiz.combo);data.bestCombo=Math.max(data.bestCombo,quiz.combo);const quick=Date.now()-quiz.started<6000?3:0,xp=10+Math.min(quiz.combo-1,10)*2+quick;quiz.xp+=xp;data.words[word[0]]=Math.min(4,(data.words[word[0]]||0)+1);gain(xp,2)}else{quiz.combo=0;quiz.wrong.push(word);data.words[word[0]]=0;data.hearts=Math.max(0,data.hearts-1);hud()}
-save();const message=correct?"Chính xác!":"Đáp án: "+word[0]+" = "+word[1];const result=document.querySelector("#result");if(result)result.textContent=message;
-document.querySelectorAll(".choice").forEach((button,index)=>{const option=quiz.options[index];if(option===word)button.classList.add("correct");else if(index===selected)button.classList.add("wrong")});
-setTimeout(()=>{if(page!=="quiz"||!quiz)return;quiz.n++;nextQuestion()},correct?850:1500)}
-function finishQuiz(){clearInterval(timer);if(!quiz)return;const summary=quiz;quiz=null;const correct=summary.n-summary.wrong.length,accuracy=Math.round(correct/Math.max(1,summary.n)*100),review=summary.wrong.map(word=>`<div class="quest"><span><b>${escapeHTML(word[0])}</b> · ${escapeHTML(word[1])}</span></div>`).join("");app.innerHTML=`<section class="card"><h2>Kết quả vòng quiz</h2><div class="grid"><div class="stat"><b>${correct}/${summary.n}</b><span>Đúng</span></div><div class="stat"><b>${accuracy}%</b><span>Chính xác</span></div><div class="stat"><b>x${summary.best}</b><span>Combo tốt nhất</span></div><div class="stat"><b>+${summary.xp}</b><span>XP vòng này</span></div></div>${summary.wrong.length?`<h2 style="margin-top:16px">Từ cần ôn</h2>${review}`:`<p class="msg">Tuyệt vời, không sai câu nào!</p>`}<button onclick="setPage('home')" style="width:100%;margin-top:14px">Về Home</button></section>`}
-function bossPicker(){app.innerHTML=`<section class="card"><button class="alt" onclick="setPage('home')">← Về Home</button><h2 style="margin-top:14px">Chọn boss</h2>${BOSSES.map((item,index)=>`<button class="choice" onclick="startBoss(${index})"><span style="font-size:30px;margin-right:10px">${item[1]}</span><span><b>${item[0]}</b><br><span class="tag">${item[2]} HP</span></span></button>`).join("")}<p class="quote">Gõ đúng từ tiếng Anh để tấn công. Bạn cần bấm nút để gửi câu trả lời.</p></section>`}
-function startBoss(index){boss={index,hp:BOSSES[index][2],word:pick(WORDS),message:""};drawBoss()}
-function drawBoss(){if(!boss)return;const item=BOSSES[boss.index];app.innerHTML=`<section class="card"><h2>${item[0]}</h2><div class="monster">${item[1]}</div><div class="bar"><i style="width:${boss.hp/item[2]*100}%;background:var(--danger)"></i></div><p class="tag" style="text-align:center">${boss.hp}/${item[2]} HP · ${data.hearts} TIM</p><div class="prompt"><div><strong>${escapeHTML(boss.word[1])}</strong><small>Gõ từ tiếng Anh</small></div></div><form onsubmit="attack(event)"><input id="bossAnswer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ ở đây…"><div class="row"><button type="submit">⚔ Tấn công</button><button class="alt" type="button" onclick="quitBoss()">Chạy</button></div></form><p class="msg">${escapeHTML(boss.message)}</p></section>`;document.querySelector("#bossAnswer").focus()}
-function attack(event){event.preventDefault();const input=document.querySelector("#bossAnswer"),guess=input.value.trim().toLowerCase();if(!guess)return;if(guess===boss.word[0]){boss.hp--;if(boss.hp<=0){const reward=20+boss.index*15;data.wins++;gain(reward,Math.floor(reward/2));boss=null;app.innerHTML=`<section class="card" style="text-align:center"><h2>Hạ boss thành công!</h2><div class="monster">🏆</div><p class="quote">Nhận ${reward} XP và ${Math.floor(reward/2)} vàng.</p><button onclick="setPage('boss')" style="width:100%">Đánh tiếp</button><button class="alt" onclick="setPage('home')" style="width:100%;margin-top:10px">Về Home</button></section>`;save();return}boss.message="Trúng đòn!";boss.word=pick(WORDS)}else{data.hearts=Math.max(0,data.hearts-1);data.words[boss.word[0]]=0;boss.message="Sai rồi. Đáp án: "+boss.word[0];boss.word=pick(WORDS);save();hud()}drawBoss()}
-function quitBoss(){boss=null;bossPicker()}
-document.addEventListener("keydown",event=>{if(page==="quiz"&&event.key==="Enter"&&quiz?.type==="spell"&&quiz.chosen.length===quiz.word[0].length)answer(quiz.chosen.map(i=>quiz.letters[i]).join("")===quiz.word[0],null)});
-hud();setPage("home");
-</script>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
+  <div class="shell">
+    <header class="topbar glass" aria-label="Thông tin người chơi">
+      <button class="brand spring" onclick="navigate('profile')" aria-label="Mở hồ sơ">
+        <span class="avatar" id="avatar">HV</span><span class="island-name" id="islandPill">Đảo 1 · Mầm Xanh</span>
+      </button>
+      <div class="hud">
+        <span class="hud-pill subpill" title="Số tim">❤️ <span id="hudHearts">5</span></span>
+        <span class="hud-pill subpill" title="Chuỗi ngày học">🔥 <span id="hudStreak">0</span></span>
+        <span class="hud-pill subpill" title="Pha lê">💎 <span id="hudCoins">0</span></span>
+      </div>
+      <button id="themeToggle" class="theme-btn subpill spring" aria-label="Bật giao diện tối">🌙</button>
+    </header>
+    <main id="app" aria-live="polite"></main>
+  </div>
+  <nav id="bottomNav" class="bottom-nav glass" aria-label="Điều hướng chính"></nav>
+  <div id="toast" class="notice" role="status" hidden></div>
+
+  <script>
+    "use strict";
+    const WORDS = [
+      ["coffee","cà phê","I need coffee."],["routine","thói quen","My routine is simple."],["schedule","lịch trình","What's your schedule?"],
+      ["improve","cải thiện","I want to improve."],["challenge","thử thách","This is a big challenge."],["achieve","đạt được","Achieve your goals."],
+      ["borrow","mượn","Can I borrow a pen?"],["lend","cho mượn","Lend me your book."],["experience","kinh nghiệm","I have experience."],
+      ["decide","quyết định","I decide to learn."],["remember","nhớ","I remember you."],["forget","quên","Don't forget it."],
+      ["meeting","cuộc họp","A meeting at nine."],["deadline","hạn chót","The deadline is Friday."],["salary","lương","A good salary."],
+      ["travel","du lịch","I love to travel."],["arrive","đến nơi","We arrive at noon."],["delay","trì hoãn","The flight has a delay."],
+      ["weather","thời tiết","Nice weather today."],["healthy","khỏe mạnh","Eat healthy food."],["tired","mệt","I am so tired."],
+      ["hungry","đói","I'm hungry."],["suggest","đề xuất","I suggest a plan."],["prefer","thích hơn","I prefer tea."],
+      ["enough","đủ","That's enough."],["through","xuyên qua","Walk through the door."],["although","mặc dù","Although it rained, we went."],
+      ["guess","đoán","Guess what happened."],["believe","tin","I believe you."],["explain","giải thích","Please explain it."],
+      ["choose","chọn","Choose one."],["invite","mời","I invite you to dinner."],["visit","thăm","I visit my aunt."],
+      ["order","gọi món","I order a pizza."],["wait","chờ","Wait for me."],["enjoy","tận hưởng","Enjoy the music."],
+      ["probably","có lẽ","It will probably rain."],["finally","cuối cùng","Finally, we made it."],["careful","cẩn thận","Be careful."],["busy","bận","I am busy today."]
+    ];
+    const ISLANDS = [
+      {name:"Mầm Xanh",emoji:"🌱",topic:"Từ vựng đời thường",words:WORDS.slice(0,10),required:0},
+      {name:"Rừng Thì Thầm",emoji:"🌿",topic:"Thói quen & công việc",words:WORDS.slice(10,20),required:40},
+      {name:"Vịnh Mây",emoji:"☁️",topic:"Du lịch & cuộc sống",words:WORDS.slice(20,30),required:100},
+      {name:"Đỉnh Pha Lê",emoji:"🔮",topic:"Giao tiếp nâng cao",words:WORDS.slice(30),required:200}
+    ];
+    const BOSSES = [
+      {name:"Slime Ngữ Pháp",emoji:"🟢",hp:5,reward:35,words:WORDS.slice(0,10)},
+      {name:"Goblin Từ Vựng",emoji:"👺",hp:7,reward:55,words:WORDS.slice(10,20)},
+      {name:"Rồng Thì Hiện Tại",emoji:"🐉",hp:9,reward:80,words:WORDS.slice(20,30)},
+      {name:"Lich Chính Tả",emoji:"💀",hp:12,reward:110,words:WORDS.slice(30)}
+    ];
+    const TABS = [["home","⌂","Đảo"],["words","Aa","Từ vựng"],["community","✧","Cộng đồng"],["profile","♙","Bạn"]];
+    const DEFAULTS = {name:"Học viên",xp:0,coins:40,hearts:5,streak:0,lastStudy:"",bossWins:0,bestCombo:0,learned:{},mistakes:[],posts:[],dark:false,lessonIndex:0,quizCount:0,correctCount:0};
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    let state;
+    try { state = {...DEFAULTS,...JSON.parse(localStorage.getItem("crystal-rpg") || "{}")}; }
+    catch { state = {...DEFAULTS}; }
+    if (!state.learned || typeof state.learned !== "object") state.learned = {};
+    if (!Array.isArray(state.mistakes)) state.mistakes = [];
+    if (!Array.isArray(state.posts)) state.posts = [];
+    state.hearts = Number.isFinite(state.hearts) ? Math.max(0,Math.min(5,state.hearts)) : 5;
+    state.xp = Number.isFinite(state.xp) ? Math.max(0,state.xp) : 0;
+    state.coins = Number.isFinite(state.coins) ? Math.max(0,state.coins) : 0;
+    if (state.lastStudy && state.lastStudy !== today() && state.lastStudy !== yesterday()) state.streak = 0;
+    if (state.heartDay !== today()) {
+      state.hearts = 5; state.heartDay = today(); state.dailyDone = 0;
+      state.lessonDay = ""; state.reviewDay = ""; state.bossDay = "";
+    }
+    let currentView = "home", quiz = null, battle = null, timerId = null, noticeTimer = null, lockedAnswer = false;
+    const app = document.querySelector("#app");
+    const nav = document.querySelector("#bottomNav");
+    function yesterday() { const d = new Date(); d.setDate(d.getDate()-1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+    function save() { try { localStorage.setItem("crystal-rpg",JSON.stringify(state)); } catch { notify("Không thể lưu tiến độ trên thiết bị này."); } }
+    function level() { return Math.floor(Math.sqrt(state.xp/40))+1; }
+    function levelProgress() { const floor=40*(level()-1)**2,ceil=40*level()**2; return {floor,needed:ceil-floor,percent:Math.min(100,Math.floor((state.xp-floor)/Math.max(1,ceil-floor)*100))}; }
+    function learnedCount() { return WORDS.filter(word => (state.learned[word[0]]||0)>=4).length; }
+    function mistakesFor(words=WORDS) { return words.filter(word => state.mistakes.includes(word[0])); }
+    function notify(message) { const el=document.querySelector("#toast"); el.textContent=message; el.hidden=false; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>{el.hidden=true;},1900); }
+    function syncHud() {
+      document.querySelector("#hudHearts").textContent=state.hearts;
+      document.querySelector("#hudStreak").textContent=state.streak;
+      document.querySelector("#hudCoins").textContent=state.coins;
+      document.querySelector("#avatar").textContent=(state.name||"HV").trim().slice(0,2).toLocaleUpperCase("vi");
+      document.querySelector("#themeToggle").textContent=state.dark?"☀️":"🌙";
+      document.querySelector("#themeToggle").setAttribute("aria-label",state.dark?"Bật giao diện sáng":"Bật giao diện tối");
+      document.documentElement.classList.toggle("dark",!!state.dark);
+    }
+    function navigate(view) {
+      stopTimer();
+      currentView=view;
+      if (view!=="quiz") quiz=null;
+      if (view!=="boss") battle=null;
+      document.querySelector("#islandPill").textContent=`Đảo ${Math.min(ISLANDS.length,Math.floor(state.xp/100)+1)} · ${ISLANDS[Math.min(ISLANDS.length-1,Math.floor(state.xp/100))].name}`;
+      nav.innerHTML=TABS.map(([id,icon,label])=>`<button class="tab spring ${view===id||((view==="mistakes"||view==="boss"||view==="lesson")&&id==="home")?"active":""}" onclick="navigate('${id}')"><span>${icon}</span>${label}</button>`).join("");
+      syncHud();
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function render() {
+      app.className="view";
+      if (currentView==="home") renderHome();
+      else if (currentView==="words") renderWords();
+      else if (currentView==="community") renderCommunity();
+      else if (currentView==="profile") renderProfile();
+      else if (currentView==="mistakes") renderMistakes();
+      else if (currentView==="mistakes") renderMistakes();
+      else if (currentView==="lesson") renderLesson();
+      else if (currentView==="boss") battle ? renderBattle() : renderBosses();
+      else if (currentView==="quiz") quiz ? renderQuestion() : renderQuizIntro();
+    }
+    function gain(xp,coins) {
+      const before=level();
+      state.xp+=xp; state.coins+=coins;
+      if (state.lastStudy!==today()) { state.streak=state.lastStudy===yesterday()?state.streak+1:1; state.lastStudy=today(); }
+      save(); syncHud(); notify(level()>before?`Lên cấp ${level()}! +${xp} XP`:`+${xp} XP · +${coins} pha lê`);
+    }
+    function renderHome() {
+      const progress=levelProgress(), accuracy=state.quizCount?Math.round(state.correctCount/state.quizCount*100):0;
+      const weak=state.mistakes.length;
+      const islands=ISLANDS.map((island,index)=>{
+        const unlocked=state.xp>=island.required,current=index===Math.min(ISLANDS.length-1,Math.floor(state.xp/100));
+        const mastered=island.words.filter(word=>(state.learned[word[0]]||0)>=4).length;
+        return `<button class="island glass spring ${unlocked?"":"locked"} ${current?"pulse":""}" ${unlocked?`onclick="startLesson(${index})"`:"disabled"}><span class="island-icon">${unlocked?island.emoji:"☁️"}</span><span class="island-info"><strong>${unlocked?`Đảo ${index+1} · ${island.name}`:"Đảo bị sương mù che phủ"}</strong><small>${unlocked?`${island.topic} · ${mastered}/${island.words.length} từ đã thuộc`:`Cần ${island.required} XP để mở khóa`}</small></span><span class="island-action">${unlocked?(current?"HỌC NGAY":"VÀO ĐẢO"):"🔒"}</span></button>`;
+      }).join("");
+      const recommended=ISLANDS[Math.min(ISLANDS.length-1,Math.floor(state.xp/100))];
+      app.innerHTML=`<section class="welcome"><div class="welcome-copy"><p class="eyebrow">Chào mừng trở lại, ${escapeHTML(state.name)} ✨</p><h1>Hành trình giữa<br>những tầng mây</h1><p class="muted">Mỗi ngày một bài học. Từng bước đánh thức Quần Đảo Pha Lê.</p></div><div class="level-orb" aria-label="Cấp ${level()}">LV ${level()}</div></section>
+        <div class="hub-row" aria-label="Lối tắt"><button class="hub glass spring" onclick="navigate('lesson')">☁️ Bài học chính</button><button class="hub glass spring" onclick="navigate('mistakes')">↻ Lỗi sai <span class="hub-badge">${weak}</span></button><button class="hub glass spring" onclick="navigate('boss')">⚔ Đấu Boss</button><button class="hub glass spring" onclick="navigate('words')">✧ Từ vựng</button><button class="hub glass spring" onclick="navigate('profile')">🏆 Thành tích</button></div>
+        <div class="home-grid">
+          <section class="card glass map-card"><div class="section-heading" style="margin-top:0"><div><p class="eyebrow">Bản đồ phiêu lưu</p><h2>Quần Đảo Pha Lê</h2></div><span class="tag">${learnedCount()}/${WORDS.length} TỪ</span></div>
+            <div class="xp-line"><span>Tiến độ cấp ${level()}</span><strong>${state.xp-progress.floor}/${progress.needed} XP</strong></div><div class="progress"><i style="width:${progress.percent}%"></i></div>
+            <div class="island-list" style="margin-top:13px">${islands}</div>
+          </section>
+          <section class="card glass"><p class="eyebrow">Tiếp tục hành trình</p><div class="lesson-card"><div class="lesson-art">${recommended.emoji}</div><div class="lesson-copy"><span class="tag">BÀI HỌC · 5 PHÚT</span><h3>${recommended.topic}</h3><p class="muted">Học từ mới qua câu hỏi ngắn.</p></div></div><button class="btn spring" style="width:100%;margin-top:13px" onclick="startLesson(${ISLANDS.indexOf(recommended)})">Bắt đầu học <span aria-hidden="true">→</span></button></section>
+          <section class="card glass"><div class="card-title"><span>📜 Nhiệm vụ hôm nay</span><span class="tag">${state.dailyDone||0}/3</span></div><div class="daily-list"><div class="daily-item"><span>Hoàn thành một bài học</span><strong>${state.lessonDay===today()?"✅":"＋20 XP"}</strong></div><div class="daily-item"><span>Ôn lại từ từng sai</span><strong>${state.reviewDay===today()?"✅":`${weak} từ`}</strong></div><div class="daily-item"><span>Chơi một trận Boss</span><strong>${state.bossDay===today()?"✅":"＋Pha lê"}</strong></div></div></section>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">Tổng quan</p><h2>Tiến độ của bạn</h2></div><button class="text-btn" onclick="navigate('profile')">Chi tiết →</button></div>
+        <section class="card glass"><div class="stats-grid"><div class="stat"><strong>${learnedCount()}</strong><span>Từ đã thuộc</span></div><div class="stat"><strong>${weak}</strong><span>Từ cần ôn</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div></div></section>`;
+    }
+    function renderLesson() {
+      const index=Math.min(ISLANDS.length-1,Math.floor(state.xp/100)),island=ISLANDS[index];
+      app.innerHTML=`<section class="card glass"><button class="btn soft small" onclick="navigate('home')">← Bản đồ</button><p class="eyebrow" style="margin-top:16px">Bài học chính · Đảo ${index+1}</p><h2>${island.emoji} ${island.name}</h2><p class="muted">Luyện ${island.topic.toLocaleLowerCase("vi")} với từ vựng theo chủ đề, câu ví dụ và phản hồi ngay.</p><div class="word-cloud" style="margin:14px 0">${island.words.map(word=>`<span class="word-chip"><b>${escapeHTML(word[0])}</b>${escapeHTML(word[1])}</span>`).join("")}</div><button class="btn spring" style="width:100%" onclick="beginQuiz(${index})">Bắt đầu bài học · 8 câu</button></section>`;
+    }
+    function renderWords() {
+      const list=WORDS.map(word=>`<div class="review-word"><div><div class="word-en">${escapeHTML(word[0])}</div><div class="word-vi">${escapeHTML(word[1])} · <i>${escapeHTML(word[2])}</i></div></div><span class="tag">${(state.learned[word[0]]||0)>=4?"THUỘC":state.mistakes.includes(word[0])?"CẦN ÔN":`${state.learned[word[0]]||0}/4`}</span></div>`).join("");
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Sổ tay người học</p><h2>Từ vựng đã gặp</h2><p class="muted">${learnedCount()} từ đã thuộc · ${state.mistakes.length} từ cần luyện thêm.</p><div style="margin-top:12px">${list}</div></section>`;
+    }
+    function renderMistakes() {
+      const words=WORDS.filter(word=>state.mistakes.includes(word[0]));
+      app.innerHTML=`<section class="card glass"><button class="btn soft small" onclick="navigate('home')">← Bản đồ</button><p class="eyebrow" style="margin-top:15px">Phòng luyện tập</p><h2>Những viên pha lê nứt</h2><p class="muted">Các từ bạn trả lời sai sẽ được gom ở đây để ôn lại.</p>${words.length?`<div style="margin:12px 0">${words.map(word=>`<div class="review-word"><div><div class="word-en">${escapeHTML(word[0])}</div><div class="word-vi">${escapeHTML(word[1])} · ${escapeHTML(word[2])}</div></div><span class="tag">ÔN TẬP</span></div>`).join("")}</div><button class="btn spring" style="width:100%" onclick="beginQuiz(null,true)">Thử thách ${words.length} từ sai</button>`:`<div class="empty">Chưa có từ sai — tuyệt lắm! Hãy học một bài để tiếp tục.</div>`}</section>`;
+    }
+    function renderProfile() {
+      const accuracy=state.quizCount?Math.round(state.correctCount/state.quizCount*100):0,progress=levelProgress();
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Nhà thám hiểm</p><h2>Hồ sơ của bạn</h2><label class="sr-only" for="playerName">Tên người chơi</label><input class="field" id="playerName" maxlength="24" value="${escapeHTML(state.name)}" placeholder="Tên người chơi"><button class="btn spring" style="width:100%" onclick="saveName()">Lưu tên</button><div class="xp-line" style="margin-top:16px"><span>Cấp ${level()} · ${state.xp} XP tổng</span><span>${progress.floor+progress.needed} XP đến cấp tiếp</span></div><div class="progress"><i style="width:${progress.percent}%"></i></div><div class="stats-grid" style="margin-top:13px"><div class="stat"><strong>${state.streak}</strong><span>Ngày liên tiếp</span></div><div class="stat"><strong>${state.coins}</strong><span>Pha lê</span></div><div class="stat"><strong>${state.bossWins}</strong><span>Boss đã hạ</span></div><div class="stat"><strong>${accuracy}%</strong><span>Độ chính xác</span></div></div></section><section class="card glass"><div class="card-title">⚙️ Tuỳ chỉnh</div><button class="btn soft" onclick="toggleTheme()" style="width:100%">Đổi giao diện ${state.dark?"sáng ☀️":"tối 🌙"}</button><p class="muted" style="margin-top:10px">Tiến độ học được lưu trên thiết bị này. Đăng nhập Google và đồng bộ đám mây chưa được cấu hình trong bản demo.</p><button class="btn soft" onclick="resetProgress()" style="width:100%;margin-top:12px">Đặt lại tiến độ</button></section>`;
+    }
+    function saveName() { const value=document.querySelector("#playerName").value.trim(); state.name=value.slice(0,24)||"Học viên"; save(); syncHud(); renderProfile(); notify("Đã lưu tên của bạn"); }
+    function resetProgress() { if (!confirm("Xóa tiến độ học đã lưu trên thiết bị này?")) return; localStorage.removeItem("crystal-rpg"); location.reload(); }
+    function toggleTheme() { state.dark=!state.dark; save(); syncHud(); if(currentView==="profile")renderProfile(); }
+    function renderCommunity() {
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Góc sáng tạo</p><h2>Chia sẻ sản phẩm</h2><p class="muted">Đăng ý tưởng hoặc dự án của bạn. Bản demo lưu bài đăng trên thiết bị hiện tại.</p><label class="sr-only" for="postTitle">Tên sản phẩm</label><input id="postTitle" class="field" maxlength="60" placeholder="Tên sản phẩm"><label class="sr-only" for="postKind">Loại sản phẩm</label><select class="field" id="postKind"><option>Website</option><option>Game</option><option>Ứng dụng</option><option>Phim</option><option>Khác</option></select><label class="sr-only" for="postDescription">Mô tả sản phẩm</label><textarea class="field" id="postDescription" maxlength="300" placeholder="Mô tả ngắn (tối đa 300 ký tự)"></textarea><label class="sr-only" for="postUrl">Liên kết</label><input id="postUrl" class="field" maxlength="240" inputmode="url" placeholder="https://... (không bắt buộc)"><button class="btn spring" style="width:100%" onclick="addPost()">Đăng bài</button></section><section class="card glass"><div class="card-title">🌟 Bảng tin</div><div id="feed">${renderFeed()}</div></section>`;
+    }
+    function renderFeed() {
+      if (!state.posts.length) return `<div class="empty">Chưa có bài đăng. Hãy chia sẻ điều bạn đang tạo nhé!</div>`;
+      return state.posts.map((post,index)=>`<article class="feed-item"><span class="tag">${escapeHTML(post.kind)} · ${escapeHTML(post.date)}</span><h3>${escapeHTML(post.title)}</h3>${post.description?`<p class="muted">${escapeHTML(post.description)}</p>`:""}${post.url?`<a href="${escapeHTML(post.url)}" target="_blank" rel="noopener noreferrer">Mở sản phẩm ↗</a>`:""}<div><button class="btn soft small" style="margin-top:8px" onclick="deletePost(${index})">Xóa bài</button></div></article>`).join("");
+    }
+    function addPost() {
+      const title=document.querySelector("#postTitle").value.trim(),url=document.querySelector("#postUrl").value.trim();
+      if (!title) return notify("Nhập tên sản phẩm trước nhé.");
+      if (url && !/^https?:\/\/[^\s]+$/i.test(url)) return notify("Liên kết cần bắt đầu bằng http:// hoặc https://.");
+      state.posts.unshift({title,kind:document.querySelector("#postKind").value,description:document.querySelector("#postDescription").value.trim(),url,date:today()});
+      state.posts=state.posts.slice(0,50); save(); renderCommunity(); notify("Đã lưu bài đăng trên thiết bị này.");
+    }
+    function deletePost(index) { state.posts.splice(index,1); save(); renderCommunity(); }
+    function renderQuizIntro() {
+      const review=currentView==="mistakes";
+      app.innerHTML=`<section class="card glass"><button class="btn soft small" onclick="navigate('${review?"mistakes":"home"}')">← Quay lại</button><p class="eyebrow" style="margin-top:15px">${review?"Phòng luyện tập":"Bài học trên đảo"}</p><h2>${review?"Ôn lại từ sai":"Sẵn sàng chinh phục thử thách?"}</h2><p class="muted">8 câu hỏi ngắn gồm dịch nghĩa, chọn từ và xếp chữ. Trả lời nhanh để nhận thêm pha lê. Trả lời sai sẽ mất một trái tim.</p><div class="stats-grid" style="margin:14px 0"><div class="stat"><strong>${state.hearts}/5</strong><span>Trái tim</span></div><div class="stat"><strong>x${state.bestCombo}</strong><span>Combo tốt nhất</span></div></div><button class="btn spring" style="width:100%" onclick="beginQuiz(${state.lessonIndex||0},${review})" ${state.hearts<=0?"disabled":""}>Bắt đầu · 8 câu</button>${state.hearts<=0?'<p class="muted" style="margin-top:10px">Bạn đã hết tim hôm nay. Tim sẽ hồi vào ngày mai.</p>':""}</section>`;
+    }
+    function startLesson(index) {
+      if (state.xp<ISLANDS[index].required) return notify(`Cần ${ISLANDS[index].required} XP để mở đảo này.`);
+      state.lessonIndex=index; currentView="quiz"; quiz=null; navigate("quiz");
+    }
+    function beginQuiz(islandIndex=0,reviewOnly=false) {
+      const island=ISLANDS[Math.max(0,Math.min(ISLANDS.length-1,islandIndex||0))];
+      let pool=reviewOnly?WORDS.filter(word=>state.mistakes.includes(word[0])):island.words;
+      if (!pool.length) pool=island.words;
+      if (!state.hearts) return notify("Bạn đã hết tim hôm nay.");
+      quiz={pool:[...pool],rounds:Math.min(8,pool.length||8),index:0,correct:0,combo:0,best:0,xp:0,wrong:[],word:null,type:"",options:[],letters:[],chosen:[],started:0,duration:18000,reviewOnly};
+      currentView="quiz"; state.quizCount=(state.quizCount||0)+1; save(); nextQuestion();
+    }
+    function stopTimer() { if (timerId) clearInterval(timerId); timerId=null; }
+    function nextQuestion() {
+      stopTimer(); lockedAnswer=false;
+      if (!quiz) return;
+      if (quiz.index>=quiz.rounds || state.hearts<=0) return finishQuiz();
+      const weak=quiz.pool.filter(word=>state.mistakes.includes(word[0]));
+      const unseen=quiz.pool.filter(word=>state.learned[word[0]]===undefined);
+      const source=Math.random()<.45&&weak.length?weak:Math.random()<.45&&unseen.length?unseen:quiz.pool;
+      let word=source[Math.floor(Math.random()*source.length)],attempts=0;
+      while(word===quiz.word&&source.length>1&&attempts++<5) word=source[Math.floor(Math.random()*source.length)];
+      quiz.word=word; quiz.type=["translate","meaning","spell"][Math.floor(Math.random()*3)]; quiz.started=Date.now(); quiz.chosen=[];
+      if (quiz.type==="spell") {
+        quiz.letters=[...word[0]].map((letter,index)=>({letter,index})).sort(()=>Math.random()-.5);
+      } else {
+        quiz.options=[word,...quiz.pool.filter(item=>item!==word).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+      }
+      renderQuestion();
+      timerId=setInterval(()=>{const fill=document.querySelector("#questionTimer");if(fill)fill.style.width=`${Math.max(0,100-(Date.now()-quiz.started)/quiz.duration*100)}%`;if(Date.now()-quiz.started>=quiz.duration)submitAnswer(false,null);},150);
+    }
+    function renderQuestion() {
+      if (!quiz) return renderQuizIntro();
+      const word=quiz.word,spell=quiz.type==="spell";
+      const prompt=word?(quiz.type==="meaning"?word[0]:word[1]):"Chuẩn bị...";
+      const subtitle=quiz.type==="meaning"?"Chọn nghĩa tiếng Việt":spell?"Chọn chữ cái để ghép từ":"Dịch từ này sang tiếng Anh";
+      const content=spell
+        ? `<div class="quiz-prompt"><div><strong>${escapeHTML(prompt)}</strong><small>${subtitle}</small></div></div><div class="quiz-prompt" style="min-height:54px;margin-top:0"><strong style="font:800 21px ui-monospace,monospace">${escapeHTML(quiz.chosen.map(index=>quiz.letters[index].letter).join(" ")||"＿ ＿ ＿")}</strong></div><div class="letter-row">${quiz.letters.map((item,index)=>`<button class="btn letter spring" onclick="chooseLetter(${index})" ${quiz.chosen.includes(index)?"disabled":""}>${escapeHTML(item.letter)}</button>`).join("")}</div><button class="btn soft small" style="margin-top:12px" onclick="undoLetter()" ${quiz.chosen.length?"":"disabled"}>Xóa chữ cuối</button>`
+        : `<div class="quiz-prompt"><div><strong>${escapeHTML(prompt)}</strong><small>${subtitle}</small></div></div><div class="answer-list">${quiz.options.map((option,index)=>`<button class="answer spring" onclick="chooseOption(${index})">${escapeHTML(quiz.type==="meaning"?option[1]:option[0])}</button>`).join("")}</div>`;
+      const progress=Math.floor(quiz.index/quiz.rounds*100);
+      app.innerHTML=`<section class="card glass"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">CÂU ${quiz.index+1}/${quiz.rounds}</span><span class="tag">${quiz.combo>1?`COMBO ×${quiz.combo}`:""}</span><span class="tag">❤️ ${state.hearts}</span></div><div class="progress" style="margin:9px 0"><i id="questionTimer" style="width:100%;background:var(--pink)"></i></div><div class="progress"><i style="width:${progress}%"></i></div>${content}<p id="answerMessage" class="answer-message" aria-live="polite"></p></section>`;
+    }
+    function chooseOption(index) {
+      if (!quiz||lockedAnswer) return;
+      const selected=quiz.options[index], correct=quiz.type==="meaning"?selected===quiz.word:selected===quiz.word;
+      submitAnswer(correct,index);
+    }
+    function chooseLetter(index) {
+      if (!quiz||lockedAnswer||quiz.chosen.includes(index)) return;
+      quiz.chosen.push(index);
+      if (quiz.chosen.length===quiz.word[0].length) {
+        submitAnswer(quiz.chosen.map(item=>quiz.letters[item].letter).join("")===quiz.word[0],null);
+      } else renderQuestion();
+    }
+    function undoLetter() { if (!quiz||lockedAnswer||!quiz.chosen.length) return; quiz.chosen.pop(); renderQuestion(); }
+    function submitAnswer(correct,selectedIndex) {
+      if (!quiz||lockedAnswer) return;
+      lockedAnswer=true; stopTimer();
+      const word=quiz.word; state.quizCount++;
+      const choices=[...document.querySelectorAll(".answer")];
+      if (choices.length) choices.forEach((button,index)=>{const option=quiz.options[index];if(option===word)button.classList.add("correct");else if(index===selectedIndex)button.classList.add("incorrect");});
+      const message=document.querySelector("#answerMessage");
+      if (correct) {
+        state.correctCount=(state.correctCount||0)+1; quiz.correct++; quiz.combo++; quiz.best=Math.max(quiz.best,quiz.combo); state.bestCombo=Math.max(state.bestCombo,quiz.combo);
+        const quick=Date.now()-quiz.started<6500?3:0, reward=10+Math.min(quiz.combo-1,8)*2+quick;
+        quiz.xp+=reward; state.learned[word[0]]=Math.min(4,(state.learned[word[0]]||0)+1); state.mistakes=state.mistakes.filter(item=>item!==word[0]);
+        gain(reward,2); if(message)message.textContent=`Đúng rồi! +${reward} XP`;
+      } else {
+        quiz.combo=0; quiz.wrong.push(word); state.learned[word[0]]=0;
+        if(!state.mistakes.includes(word[0]))state.mistakes.unshift(word[0]);
+        state.hearts=Math.max(0,state.hearts-1); state.heartDay=today(); syncHud(); save();
+        if(message)message.textContent=`Đáp án: ${word[0]} · ${word[1]}`;
+      }
+      save();
+      setTimeout(()=>{if(currentView!=="quiz"||!quiz)return;quiz.index++;nextQuestion();},correct?850:1450);
+    }
+    function finishQuiz() {
+      stopTimer(); if(!quiz)return;
+      const result=quiz,accuracy=Math.round(result.correct/Math.max(1,result.index)*100),wrong=result.wrong;
+      quiz=null;
+      state.lessonDay=today();state.dailyDone=Math.min(3,(state.dailyDone||0)+1);save();
+      app.innerHTML=`<section class="card glass"><p class="eyebrow">Hành trình tiếp tục</p><h2>${state.hearts===0?"Hết tim — nghỉ một chút nhé":"Bài học hoàn thành!"}</h2><div class="stats-grid"><div class="stat"><strong>${result.correct}/${result.index}</strong><span>Câu đúng</span></div><div class="stat"><strong>${accuracy}%</strong><span>Chính xác</span></div><div class="stat"><strong>×${result.best}</strong><span>Combo tốt nhất</span></div><div class="stat"><strong>${result.xp}</strong><span>XP nhận được</span></div></div>${wrong.length?`<h3 style="margin-top:16px">Từ cần xem lại</h3>${wrong.map(word=>`<div class="review-word"><span><b>${escapeHTML(word[0])}</b><span class="word-vi">${escapeHTML(word[1])}</span></span><span class="tag">ÔN TẬP</span></div>`).join("")}`:"<p class=\"muted\" style=\"margin-top:14px\">Tuyệt vời! Bạn trả lời đúng tất cả câu hỏi.</p>"}<button class="btn spring" style="width:100%;margin-top:14px" onclick="navigate('home')">Trở về bản đồ</button></section>`;
+    }
+    function renderBosses() {
+      app.innerHTML=`<section class="card glass"><button class="btn soft small" onclick="navigate('home')">← Bản đồ</button><p class="eyebrow" style="margin-top:15px">Đấu trường trên mây</p><h2>Thử thách các Vệ Thần</h2><p class="muted">Gõ từ tiếng Anh tương ứng với nghĩa hiển thị. Trả lời đúng để đánh trúng Boss; sai sẽ mất một trái tim.</p></section>${BOSSES.map((boss,index)=>`<button class="card glass spring" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--text)" onclick="startBoss(${index})"><span class="island-icon">${boss.emoji}</span><span style="flex:1"><strong style="display:block;font-size:13px">${boss.name}</strong><small class="muted">${boss.hp} lượt · Thưởng ${boss.reward} XP</small></span><span class="tag">VÀO ĐẤU →</span></button>`).join("")}`;
+    }
+    function startBoss(index) {
+      if(!state.hearts)return notify("Bạn đã hết tim hôm nay.");
+      battle={index,hp:BOSSES[index].hp,word:null,correct:0,message:""};
+      nextBossWord(); renderBattle();
+    }
+    function nextBossWord() {
+      const pool=BOSSES[battle.index].words;
+      const options=pool.filter(word=>word!==battle.word);
+      battle.word=options[Math.floor(Math.random()*options.length)]||pool[0];
+    }
+    function renderBattle() {
+      if(!battle)return renderBosses();
+      const boss=BOSSES[battle.index];
+      app.innerHTML=`<section class="card glass"><button class="btn soft small" onclick="leaveBoss()">← Rời đấu trường</button><p class="eyebrow" style="margin-top:15px">Trận đấu · ${boss.name}</p><div class="boss-hero"><span class="boss-emoji" id="bossEmoji">${boss.emoji}</span></div><div class="xp-line"><span class="boss-hp">NĂNG LƯỢNG BOSS</span><strong>${battle.hp}/${boss.hp}</strong></div><div class="progress"><i style="width:${battle.hp/boss.hp*100}%;background:var(--pink)"></i></div><div class="quiz-prompt"><div><strong>${escapeHTML(battle.word[1])}</strong><small>Gõ từ tiếng Anh rồi nhấn tấn công</small></div></div><form onsubmit="attackBoss(event)"><label class="sr-only" for="bossAnswer">Đáp án tiếng Anh</label><input id="bossAnswer" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: crystal"><div class="row"><button class="btn spring" type="submit">⚔ Tấn công</button><button class="btn soft" type="button" onclick="leaveBoss()">Rút lui</button></div></form><p class="answer-message" aria-live="polite">${escapeHTML(battle.message)}</p></section>`;
+      document.querySelector("#bossAnswer").focus({preventScroll:true});
+    }
+    function attackBoss(event) {
+      event.preventDefault(); if(!battle||!state.hearts)return;
+      const answer=document.querySelector("#bossAnswer").value.trim().toLocaleLowerCase("en"),word=battle.word;
+      if(answer===word[0]) {
+        battle.hp--; battle.correct++; state.learned[word[0]]=Math.min(4,(state.learned[word[0]]||0)+1);
+        state.mistakes=state.mistakes.filter(item=>item!==word[0]);
+        if(battle.hp<=0) {
+          const boss=BOSSES[battle.index];state.bossWins++;state.bossDay=today();state.dailyDone=Math.min(3,(state.dailyDone||0)+1);
+          gain(boss.reward,boss.reward);save();battle=null;
+          app.innerHTML=`<section class="card glass" style="text-align:center"><p class="eyebrow">Chiến thắng vang dội</p><div style="font-size:76px;margin:12px">🏆</div><h2>Đảo đã an toàn!</h2><p class="muted">Bạn nhận ${boss.reward} XP và ${boss.reward} pha lê.</p><button class="btn spring" style="width:100%;margin-top:14px" onclick="navigate('boss')">Chọn Boss tiếp theo</button><button class="btn soft" style="width:100%;margin-top:9px" onclick="navigate('home')">Trở về bản đồ</button></section>`;
+          return;
+        }
+        battle.message="Đòn đánh chính xác!"; gain(3,1); nextBossWord();
+      } else {
+        state.hearts=Math.max(0,state.hearts-1);state.heartDay=today();
+        if(!state.mistakes.includes(word[0]))state.mistakes.unshift(word[0]);
+        battle.message=`Chưa đúng — đáp án là “${word[0]}”.`;nextBossWord();syncHud();save();
+      }
+      renderBattle();
+    }
+    function leaveBoss() { battle=null; navigate("boss"); }
+    function toggleTheme() { state.dark=!state.dark;save();syncHud(); }
+    document.querySelector("#themeToggle").addEventListener("click",toggleTheme);
+    if(state.dark)document.documentElement.classList.add("dark");
+    syncHud();
+    navigate("home");
+  </script>
 </body>
 </html>
